@@ -57,7 +57,7 @@ function Menus.Close()
 	end
 	blur(false)
 	field(true)
-	Sound.Play("shut", 1, 0.3)
+	Sound.Play("shut")
 	w.scale.Scale = 1
 	local tw = K.tween(w.scale, 0.2, { Scale = 0.999 })
 	if w.go then
@@ -85,7 +85,7 @@ function Menus.Open(name, arg, fromPad)
 		return
 	end
 	if Menus.current ~= w then
-		Sound.Play("open", 1, 0.35)
+		Sound.Play(name == "All" and "open" or "page")
 	end
 	if Menus.current and Menus.current ~= w then
 		Menus.current.frame.Visible = false
@@ -332,10 +332,12 @@ function Menus.Tabs(w, names, colors, onPick, width)
 			l.TextScaled = true
 			words[i] = { word = l, light = light, high = light.ImageRectSize.Y, size = l:FindFirstChildOfClass("UITextSizeConstraint") or new("UITextSizeConstraint", { MaxTextSize = 23, Parent = l }) }
 			K.press(b, function()
+				Sound.Play("tab")
 				pick(i)
 			end)
 		else
 			buttons[i] = K.button({ Parent = row, Size = UDim2.fromOffset(width or 150, 40), Color = C.grey, Text = n, TextSize = 21, LayoutOrder = i, OnClick = function()
+				Sound.Play("tab")
 				pick(i)
 			end })
 			buttons[i].frame.Name = n
@@ -655,6 +657,7 @@ local function buildGuardians()
 			end
 		end)
 		K.press(b, function()
+			Sound.Play("guard")
 			picked = i
 			w.refresh(State.data)
 		end)

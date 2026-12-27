@@ -1,6 +1,6 @@
 # Guardian Rising: handover for Claude
 
-Roblox anime-ninja "+1 every second" game, live. Place 99504201291197, universe 10793158529, owned by a Roblox user. Live version when this was written: 42 (update 4.7), 27 Dec 2026. `src/` is the live game's source.
+Roblox anime-ninja "+1 every second" game, live. Place 99504201291197, universe 10793158529, owned by a Roblox user. Live version when this was written: 42 (update 4.7), 27 Dec 2026. **`src/` is ahead of the live game**: it holds the new look of 4.8, which is not installed yet (Open work 1). The live source is commit `fb17ee8`.
 
 ## Start on a new machine
 
@@ -10,7 +10,7 @@ Roblox anime-ninja "+1 every second" game, live. Place 99504201291197, universe 
 - `python3 tools/sim/sim.py export` after every change of the source, then `tools/sim/off.sh <test> [args]` (`touch` = phone screen, `T=` seconds). Tests are in `tools/sim/tests/`; `tools/sim/all.sh` runs all of them (about 22 minutes, in the background)
 - `tools/sim/off.sh bot <minutes> <skill> noclient nocode|x <seed>` plays as a newcomer
 - `python3 tools/place.py` builds `GuardianRising.rbxl`
-- The scratch folder's `lean/g.sh` draws the screens of the new UI example
+- `bash tools/ui48/shots.sh <touch|pc> <name> <windows…>` draws windows and the HUD into one sheet, `sh_<name>.jpg` in the scratch folder (window names: `tools/sim/tests/gui.luau`; `hud All Guardians free forge status party` cover most). `bash tools/map.sh out.png <spots>` draws the world. Look at the pictures after every change of the interface.
 
 The 3D models are in `assets/models/models.tar.xz` (one JSON per model, made by `tools/forge/*.py`); setup unpacks them. `tools/forge/pack.py` turns them into `src/ServerStorage/Tools/ModelData.luau`.
 
@@ -20,7 +20,7 @@ The 3D models are in `assets/models/models.tar.xz` (one JSON per model, made by 
 - Big changes: show a picture or video first, build after a yes. Ask separately before publishing, before uploading meshes, pictures or sounds, and before changing product prices.
 - Say what was not tested. Never claim something works without a test.
 - Keep changes small: the least new code that fully solves the task, reuse what exists.
-- Dislikes: looks that feel AI-made or too complex, dark/gold UI, boxy effects, "ting ting" sounds, blurry pictures, icons that are all white.
+- Dislikes: looks that feel AI-made or too complex, dark/gold UI, boxy effects, "ting ting" sounds, noisy brush or paper sounds ("sreek"), sounds that are synthesized, blurry pictures, icons that are all white.
 
 ## Rules of the game
 
@@ -39,11 +39,12 @@ The senders read `RUSTUDIO_URL` and `RUSTUDIO_TOKEN`; the Roblox Open Cloud key 
 
 ## Open work
 
-1. **New look: UI, world and press sounds (example done, waits for the user's yes).** Colourful and painted with a brush: strokes, blots, bright icons, page sweeps; the UI takes its colours and sky from the island. Example: `preview/ui-animasi.mp4` (with sound), `preview/ui-gaya-baru-*.png`, `preview/grafik-sebelum-sesudah.png`. **Not in the game**: `src/` is untouched.
-   - UI: `tools/ui48/g/*.luau`, put into a copy of the game (scratch folder `lean/`) by `proto_g.py`; `g.sh` makes the pictures, `reel.sh` + `reelcut.py` the film. Sheets: `assets/sprites/vfx_gicons.png`, `vfx_brushes.png`, `vfx_cuts.png`, `vfx_cel.png` (`brush.py`, `cel.py`).
-   - World: `tools/ui48/world.py` patches the copy (less bleaching light, stronger colours, painted plaza `assets/floors/plaza.png`, grass and flowers `w/meadow.py`, sun shafts and leaf shade `w/scenery.luau`). `LEAN=<scratch>/lean bash tools/map.sh out.png <spots>` draws it, `fly.sh` films it. `tools/render/map.html` was set by eye against real screenshots; still only close to the real game.
-   - Sounds: `assets/ui_sounds/*.wav`, made by `presses.py` from free (CC0) recordings (`snd/SOURCES.md`): wood, brush, paper. Only measured, never heard by Claude.
-   - After a yes: the remaining windows (29 in all), PC layout, hide Roblox's touch controls while a window is open, a lighter version for weak phones, a way to Admin for the owner, one message at a time, the direction of the plaza picture checked in Studio, all tests. Ask before uploading: the sheets, plaza, shade, 2 meshes, 11 sounds.
+1. **Update 4.8: the new look (the user said yes on 27 Dec 2026; built in `src/`, not uploaded, not installed, not published).** Colourful and painted with a brush: strokes, blots, bright icons, page sweeps; the UI takes its colours and sky from the island. Example of the direction: `preview/ui-animasi.mp4`.
+   - Done: all windows on phone and PC, one HUD for both (`HudPhone.luau`; key letters on PC), light and sky (`World.luau`, `Scenery.luau`), painted plaza, grass and flowers (`MapBuilder.luau`; gone on weak devices, `Scene.luau`), touch controls hidden under a window, press sounds wired (`tools/sim/tests/press.luau`).
+   - **Waits for the user: which press sound** (A to F: `preview/pilih-suara-tombol.mp4`, `preview/pilih-suara-bambu.mp4`; sources and licences `assets/ui_sounds/SOURCES.md`). Then `tools/ui48/presses.py <letter>` makes `GuardianRisingAudio3.ogg` and `SoundPack3.luau`; `tools/cloudaudio.py 3` uploads it. Set A needs a credit to Google.
+   - **To upload, after asking** (the user has not said yes to uploads yet): the pictures `assets/sprites/vfx_gicons.png`, `vfx_brushes.png`, `vfx_cuts.png`, `vfx_cel.png`, `vfx_shade.png`, `assets/floors/plaza.png` (`tools/cloudpics.py`), two meshes `assets/models/local/` (through RuStudio), the sound file. Then put the real ids in place of the local ones: 999000111 to 999000117 in `UIKit.luau`, `Scenery.luau`, `MapBuilder.luau`, `assets/sprites/ids.json`; `localgrass` and `localbloom` in `ModelData5.luau`.
+   - To install: RuStudio refused the old token (401), so the user has to save a new one in the secure form. New scripts: `Scenery`, `ModelData5`, `SoundPack3`. The world has to be built again (MapBuilder). Look at it live: does the plaza picture lie the right way round, is it smooth on the phone. Then `U.Version = "4.8"` with its news (`Shared/Updates.luau`), and ask before publishing.
+   - Makers: `tools/ui48/` (`brush.py` strokes and cuts, `cel.py` icons, `sheet_g.js` glyphs, `plaza.py`, `w/meadow.py`, `w/shade.py`).
    - Rejected before: jade cloud, dark metal, thin gold lines, flat dark app look, cream and slate, emoji-like pictures on the fight buttons (sword, shield, fox).
 2. **Pacing (proposed, no answer).** Newcomers wait too long: islands 3 / 4 / 5 at about minute 10 / 16 / 26. Trial numbers: `tools/ui48/config-percobaan.diff` (about 5 / 7 / 9 in the simulator).
 3. **Choose 1 of 3 powers after each wave (proposed, no answer).** The server rolls, checks and applies; a party must not stall.

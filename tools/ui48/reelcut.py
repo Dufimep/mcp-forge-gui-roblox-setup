@@ -62,7 +62,7 @@ R=44100;mix=np.zeros((int(n/FPS*R)+R,2))
 def rd(p): w=wave.open(p);return np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)/32768
 last_t={}
 for j,(t,k) in enumerate(sorted(snd)):
-    x=rd(O+f'assets/ui_sounds/{k}.wav');p=1+.05*np.sin(j*2.1);x=np.interp(np.arange(0,len(x)-1,p),np.arange(len(x)),x);a=int(t*R);x=x[:len(mix)-a];mix[a:a+len(x)]+=x[:,None]*.95
+    x=rd(O+'assets/ui_sounds/E/%s.wav'%(k if k in('press','menu','page','tab','card','guard','close') else 'press'));p=1+.05*np.sin(j*2.1);x=np.interp(np.arange(0,len(x)-1,p),np.arange(len(x)),x);a=int(t*R);x=x[:len(mix)-a];mix[a:a+len(x)]+=x[:,None]*.95
 g=np.random.default_rng(4);f=np.fft.rfftfreq(len(mix),1/R);air=[np.fft.irfft(np.fft.rfft(g.standard_normal(len(mix)))*np.exp(-((np.log2(np.maximum(f,20)/420))/1.1)**2),len(mix)) for _ in(0,1)] # a little wind, or the pauses are dead
 t=np.arange(len(mix))/R;air=np.stack(air,1);mix+=air/air.std()*.0045*(1+.5*np.sin(t*.7)*np.sin(t*.31+1))[:,None]
 L=int(n/FPS*R);mix=np.tanh(mix[:L]);mix[-R//2:]*=np.linspace(1,0,R//2)[:,None]

@@ -42,8 +42,12 @@ S.Lib = {
 local Fx = {
 	-- interface
 	click = { { "tick", 1, 1 } },
-	open = { { "ruler", 1.9, 0.6 }, { "spark", 1.7, 0.25, at = 0.03 } },
-	shut = { { "ruler", 1.5, 0.45 } },
+	open = { { "tick", 0.85, 1 } },
+	page = { { "tick", 0.8, 1 } },
+	tab = { { "tick", 1.1, 1 } },
+	card = { { "tick", 1.05, 1 } },
+	guard = { { "tick", 0.9, 1 } },
+	shut = { { "tick", 0.75, 1 } },
 	coin = { { "spark", 1.35, 0.6 } },
 	error = { { "buzz", 1, 0.7 } },
 	levelup = { { "bellburst", 1.1, 0.7 }, { "tings", 1.3, 0.4, at = 0.08, len = 1 } },

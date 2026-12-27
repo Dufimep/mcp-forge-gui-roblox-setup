@@ -20,6 +20,8 @@ local me = Players.LocalPlayer
 local REACH = { [0] = { 900, 980 }, { 470, 540 }, { 330, 400 } }
 local ARENA = { 420, 520 } -- arenas stand alone in the sky; nothing of them is worth drawing from afar
 
+-- Grass and flowers are only there where the device keeps up (State.lite below 2).
+local turf, bare = {}, false
 -- Only what has no part in where you can stand: models and meshes. Plain parts (floors, walls, pads) stay.
 local function group(folder, at, arena)
 	if not folder then
@@ -27,14 +29,20 @@ local function group(folder, at, arena)
 	end
 	local box = Instance.new("Folder")
 	box.Name = "Dressing"
+	local grass = Instance.new("Folder")
+	grass.Name = "Meadow"
 	local n = 0
 	for _, c in ipairs(folder:GetChildren()) do
 		if c:IsA("Model") or c:IsA("MeshPart") then
-			c.Parent = box
+			c.Parent = (c.Name == "meadow" or c.Name == "blooms") and grass or box
 			n += 1
 		end
 	end
 	if n > 0 then
+		if #grass:GetChildren() > 0 then
+			grass.Parent = box
+			table.insert(turf, { f = grass, home = box })
+		end
 		box.Parent = folder
 		table.insert(Scene.groups, { box = box, home = folder, at = at, arena = arena, on = true })
 	else
@@ -74,6 +82,12 @@ end
 -- One group changes hands a frame, the nearest first, so nothing stutters.
 function Scene.Cull(pos)
 	cullWhole(pos)
+	if bare ~= ((State.lite or 0) >= 2) then
+		bare = not bare
+		for _, t in ipairs(turf) do
+			t.f.Parent = not bare and t.home or nil
+		end
+	end
 	local reach = REACH[State.lite or 0] or REACH[2]
 	local best, near
 	for _, g in ipairs(Scene.groups) do

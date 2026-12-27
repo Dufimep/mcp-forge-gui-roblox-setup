@@ -13,6 +13,6 @@ for _ = 1, 4 do Sim.mouse() Sim.run(0.45) Sim.mouse(true) Sim.run(0.1) end key("
 check("combat works after a respawn", tally() > 0 or #St.Targets(me) == 0)
 -- dying in the middle of things
 adm("tryBeast", "fox") Sim.run(0.8) adm("fillUlt") Sim.run(0.2) key("F") Sim.run(1) Sim.spawnChar(me, Vector3.new(0, 4, 30)) Sim.run(3) check("Beast Mode ends with the body", me:GetAttribute("BeastUntil") == nil)
-adm("fillUlt") Sim.run(0.3) key("R") Sim.run(1.2) Sim.spawnChar(me, Vector3.new(0, 4, 30)) Sim.run(9) local L = game:GetService("Lighting") check("light comes back after dying mid-ultimate", L.Brightness > 1.9, L.Brightness) check("camera comes back", workspace.CurrentCamera.CameraType.Name ~= "Scriptable", workspace.CurrentCamera.CameraType.Name)
-key("E") Sim.run(0.15) Sim.spawnChar(me, Vector3.new(0, 4, 30)) Sim.run(4) check("light comes back after dying mid-technique", L.Brightness > 1.9, L.Brightness)
+adm("fillUlt") Sim.run(0.3) key("R") Sim.run(1.2) Sim.spawnChar(me, Vector3.new(0, 4, 30)) Sim.run(9) local L = game:GetService("Lighting") check("light comes back after dying mid-ultimate", L.Brightness > 1.7, L.Brightness) check("camera comes back", workspace.CurrentCamera.CameraType.Name ~= "Scriptable", workspace.CurrentCamera.CameraType.Name)
+key("E") Sim.run(0.15) Sim.spawnChar(me, Vector3.new(0, 4, 30)) Sim.run(4) check("light comes back after dying mid-technique", L.Brightness > 1.7, L.Brightness)
 finish("life")

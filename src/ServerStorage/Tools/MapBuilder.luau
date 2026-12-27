@@ -225,12 +225,12 @@ local BLOOM = {
 local function meadow(pos, land, turn, parent, flowers)
 	for _, kind in ipairs({ "meadow", flowers and "blooms" or nil }) do
 		local g = place(kind, CFrame.new(pos) * CFrame.Angles(0, turn, 0), parent, 0.85 + turn % 1 * 0.4)
-		for _, p in ipairs(g and g:GetDescendants() or {}) do
-			if p:IsA("MeshPart") then
-				local h, s, v = (LAND[land] or LAND.hub)[1]:ToHSV()
-				p.Color = kind == "blooms" and BLOOM[land] or Color3.fromHSV(h, math.min(1, s * 1.15), math.min(1, v * 1.35 + 0.06))
-				p.CastShadow = false
-			end
+		local p = g and g:FindFirstChildWhichIsA("MeshPart", true)
+		if p then -- the bare mesh: there are hundreds
+			local h, s, v = (LAND[land] or LAND.hub)[1]:ToHSV()
+			p.Color = kind == "blooms" and BLOOM[land] or Color3.fromHSV(h, math.min(1, s * 1.15), math.min(1, v * 1.35 + 0.06))
+			p.CastShadow, p.Anchored, p.Name, p.Parent = false, true, kind, parent
+			g:Destroy()
 		end
 	end
 end

@@ -399,6 +399,9 @@ prop("GuiObject", "AbsolutePosition", function(g)
 	end
 	return side(g).absPos or (g.Name == "Root" and V2.new(0, 0)) or V2.new(100, 100)
 end)
+prop("ScreenGui", "AbsolutePosition", function()
+	return V2.new(0, 0)
+end)
 prop("ScreenGui", "AbsoluteSize", function()
 	return VP
 end)

@@ -280,11 +280,13 @@ function K.press(btn, onClick, silent)
 		to(1.04)
 	end)
 	btn.Activated:Connect(function(...)
-		if not silent then
-			Sound.Play("click")
-		end
 		to(1)
-		onClick(...)
+		-- what the press does may have a sound of its own (a page that opens); otherwise it is the plain one
+		local before = Sound.pressed
+		task.spawn(onClick, ...)
+		if not silent and Sound.pressed == before then
+			Sound.Play(btn:GetAttribute("Card") and "card" or "click")
+		end
 	end)
 	return btn
 end
@@ -365,6 +367,7 @@ end
 -- A thing somebody owns, in a grid: a tile in the colour of its rank, its picture, its name, how many of it. tall: the name stands
 -- below the picture, in two lines. set({ color, count, name, dim }), icon(id), pick(on)
 function K.thing(b, icon, tall)
+	b:SetAttribute("Card", true)
 	local tile = plate(b)
 	local ic = K.icon(b, icon, tall and UDim2.fromScale(0.68, 0.54) or UDim2.fromScale(0.84, 0.74), UDim2.fromScale(0.5, tall and 0.37 or 0.45), Vector2.new(0.5, 0.5))
 	local spot = K.art(b, "blot1", UDim2.fromScale(0.92, tall and 0.66 or 0.82), UDim2.fromScale(0.5, tall and 0.37 or 0.45), MID, WHITE, 0.7, 0)

@@ -31,4 +31,4 @@ def put(name,V,F):
     return dict(j='Body',m='solid',n='Blade' if 'grass' in name else 'Bloom',t=0,p=[round(x,3) for x in m],s=s,id=name)
 G=put('localgrass',*field(3,120,6.0,2.1));B=put('localbloom',*blooms(5,12,5.2))
 J=[dict(n='Body',p=[0,0,0],u='Root')];A=[dict(name='meadow',folder='Kit',height=2,joints=J,meshes=[G]),dict(name='blooms',folder='Kit',height=2,joints=J,meshes=[B])]
-open(S+'lean/src/ServerStorage/Tools/ModelData5.luau','w').write('-- ServerStorage.Tools.ModelData5 (ModuleScript)\n-- example only\nreturn [==['+json.dumps(A,separators=(',',':'))+']==]\n')
+open('/home/user/guardian-rising/src/ServerStorage/Tools/ModelData5.luau','w').write('-- ServerStorage.Tools.ModelData5 (ModuleScript)\n-- Made by tools/ui48/w/meadow.py: grass and flowers\nreturn [==['+json.dumps(A,separators=(',',':'))+']==]\n')

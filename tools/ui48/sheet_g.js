@@ -5,4 +5,4 @@ const b=await chromium.launch(),p=await b.newPage({viewport:{width:1024,height:1
 await p.setContent('<body style="margin:0;background:transparent;display:grid;grid-template-columns:repeat(8,128px);grid-auto-rows:128px;color:#fff;fill:#fff">'+L.map(n=>/^stars/.test(n)?'<div style="display:flex;align-items:center;justify-content:center;width:128px;height:128px">'+fs.readFileSync(d+'star-fill.svg','utf8').replace('<svg','<svg width=27 height=27 style="margin:0 -3.2px"').repeat(+n[5])+'</div>':'<div style="padding:8px;box-sizing:border-box">'+(fs.existsSync(d+n+'-fill.svg')?fs.readFileSync(B.includes(n)?d.replace('/fill/','/bold/')+n+'-bold.svg':d+n+'-fill.svg','utf8').replace('<svg','<svg width=112 height=112'):'')+'</div>').join(''));
 await p.screenshot({path:__dirname+'/view/spr/vfx_gicons.png',omitBackground:true});await b.close();
 const m=JSON.parse(fs.readFileSync(__dirname+'/view/spr/ids.json'));m['999000111']='gicons';fs.writeFileSync(__dirname+'/view/spr/ids.json',JSON.stringify(m));
-fs.writeFileSync(__dirname+'/lean/glyphs.txt',L.join(' '));console.log(L.length)})()
+fs.writeFileSync(__dirname+'/glyphs.txt',L.join(' '));console.log(L.length)})()

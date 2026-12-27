@@ -88,7 +88,7 @@ put2('burst5',848,532,many(*[stroke(M,M,(lambda b:lambda t:(.5+(.10+.40*t)*np.co
 N=840;e=np.cumsum(np.random.default_rng(8).normal(size=N));e=cv2.GaussianBlur(e.astype(np.float32)[None],(0,0),5)[0];e=(e-np.linspace(e[0],e[-1],N));e=e/np.abs(e).max()*22+38;X=np.arange(86);put('edge',830,690,cv2.resize(np.clip(e[:,None]-X[None],0,1).astype(np.float32),(86,150),interpolation=cv2.INTER_AREA))
 out=np.dstack([np.full((1024,1024,3),255,np.uint8),(O*255+.5).astype(np.uint8)])
 for p in(S+'/view/spr/vfx_brushes.png','/home/user/guardian-rising/assets/sprites/vfx_brushes.png'): cv2.imwrite(p,out)
-json.dump(RECT,open(S+'/lean/brush.json','w'));m=json.load(open(S+'/view/spr/ids.json'));m['999000112']='brushes';m['999000115']='cuts';m['999000113']='cel';m['999000114']='clouds';json.dump(m,open(S+'/view/spr/ids.json','w'))
+json.dump(RECT,open(S+'/brush.json','w'));m=json.load(open(S+'/view/spr/ids.json'));m['999000112']='brushes';m['999000115']='cuts';m['999000113']='cel';m['999000114']='clouds';json.dump(m,open(S+'/view/spr/ids.json','w'))
 out2=np.dstack([np.full((1024,1024,3),255,np.uint8),(T*255+.5).astype(np.uint8)])
 for p in(S+'/view/spr/vfx_cuts.png','/home/user/guardian-rising/assets/sprites/vfx_cuts.png'): cv2.imwrite(p,out2)
 O=np.hstack([O,T]);b=np.array([200,110,40],np.float32);cv2.imwrite(S+'/r4.png',(b*(1-O[...,None])+255*O[...,None]).astype(np.uint8));print(RECT)

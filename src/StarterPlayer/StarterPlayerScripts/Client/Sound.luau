@@ -9,6 +9,7 @@ local SoundService = game:GetService("SoundService")
 local Book = require(ReplicatedStorage.Shared.Sounds)
 local Pack = require(ReplicatedStorage.Shared.SoundPack)
 local Pack2 = require(ReplicatedStorage.Shared.SoundPack2)
+local Pack3 = require(ReplicatedStorage.Shared.SoundPack3)
 local Updates = require(ReplicatedStorage.Shared.Updates)
 local State = require(script.Parent.State)
 local Sound = {}
@@ -24,7 +25,9 @@ local songs = {} -- playing music and air: { s, volume, target, speed, list, ind
 local VOICES, SAME = 34, 4 -- at once in all, and of one recording
 local OWN = 20 -- voices of one of the game's own files, which hold nearly every sound
 local LOUD = 1 -- the whole mix against the music
-local VOLUME = { swing = 0.45, hit = 0.6, crit = 0.75, defeat = 0.45, click = 0.4, coin = 0.35, levelup = 0.45, hurt = 0.5, error = 0.4 }
+local VOLUME = { swing = 0.45, hit = 0.6, crit = 0.75, defeat = 0.45, click = 0.4, open = 0.4, page = 0.4, tab = 0.35, card = 0.35, guard = 0.4, shut = 0.35, coin = 0.35, levelup = 0.45, hurt = 0.5, error = 0.4 }
+-- the sounds of the buttons; the last one is remembered, so that a press is never heard twice (UIKit.press)
+local PRESS = { click = true, open = true, page = true, tab = true, card = true, guard = true, shut = true }
 local GAP = { riser = 0.3, ult_open = 0.3, hit = 0.05, defeat = 0.06, levelup = 0.6, coin = 0.1, click = 0.04, slam = 0.05, ult_boom = 0.08, swing = 0.04 }
 -- the music flinches when one of these lands: that gap is what makes a blow feel heavy
 local HEAVY = { crit = 0.12, slam = 0.16, parry = 0.2, shatter = 0.22, burst_out = 0.4, ult_boom = 0.45, ult_open = 0.5, boss_fall = 0.6, blow = 0.24, fin = 0.2, ulti = 0.3, wish = 0.3, gate = 0.3, bs = 0.14 }
@@ -146,6 +149,9 @@ function Sound.Play(name, pitch, volume, seconds)
 		return
 	end
 	lastPlayed[name] = now
+	if PRESS[name] then
+		Sound.pressed = now
+	end
 	pitch = math.clamp(pitch or 1, 0.4, 2.5)
 	volume = volume or VOLUME[name] or 0.55
 	if LIVELY[name] or LIVELY[string.match(name, "^%a+")] then
@@ -380,6 +386,7 @@ end
 local function preload()
 	task.spawn(adopt, "File", Updates.SoundFile, Pack)
 	task.spawn(adopt, "File2", Updates.SoundFile2, Pack2)
+	task.spawn(adopt, "File3", Updates.SoundFile3, Pack3)
 	local seen, first, rest = {}, {}, {}
 	local function add(list, name)
 		for _, l in ipairs(Book.Fx[name] or {}) do

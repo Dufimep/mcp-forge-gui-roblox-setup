@@ -3,9 +3,10 @@
   cloudaudio.py          upload once (tools/cloudaudio.json remembers it, by the file's own fingerprint), wait, write the id
   cloudaudio.py state    what Roblox says about it now (moderation)
   cloudaudio.py 2 ...    the same for the second file, GuardianRisingAudio2.ogg (Forgotten Salvation and his voice), into U.SoundFile2
+  cloudaudio.py 3 ...    the third file, GuardianRisingAudio3.ogg (the sounds of the buttons), into U.SoundFile3
 The key is never here: the environment adds it to requests for apis.roblox.com. It needs the Assets permission, read and write."""
 import hashlib, json, os, re, subprocess, sys, time
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TWO = '2' if sys.argv[1:2] == ['2'] else ''; ARGS = sys.argv[2 if TWO else 1:]; F = ROOT + '/GuardianRisingAudio%s.ogg' % TWO; J = ROOT + '/tools/cloudaudio.json'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TWO = sys.argv[1] if sys.argv[1:2] in (['2'], ['3']) else ''; ARGS = sys.argv[2 if TWO else 1:]; F = ROOT + '/GuardianRisingAudio%s.ogg' % TWO; J = ROOT + '/tools/cloudaudio.json'
 API = 'https://apis.roblox.com/assets/v1/'; USER = '7761771682'
 done = json.load(open(J)) if os.path.exists(J) else {}; mark = hashlib.sha256(open(F, 'rb').read()).hexdigest()[:16]
 def curl(*a):

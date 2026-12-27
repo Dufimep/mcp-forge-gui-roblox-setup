@@ -34,13 +34,8 @@ for f in "$R"/assets/films_hd/*.png; do ln -sf "$f" $S/view/spr/vfx_film_hq_$(ba
 ln -sfn "$R/assets/floors" $S/view/floors; ln -sfn "$R/assets/skies" $S/view/skies
 # the 3D models
 [ -d $S/view/mesh ] || { tar xJf "$R/assets/models/models.tar.xz" -C $S/m3; tar xJf "$R/assets/models/extra-meshes.tar.xz" -C $S/view; python3 "$R/tools/setup/meshes.py"; }
-# RuStudio senders and the example of the new UI (a patched copy of the game)
-cp --update=none "$R"/tools/studio/* $S/; cp --update=none "$R"/tools/forge/figs.json $S/m3/; cp --update=none "$R"/tools/ui48/bg/*.png $S/l70/
-if [ ! -d $S/lean ]; then
-  mkdir -p $S/lean/tools; cp "$R"/tools/ui48/{sheet.py,sheet_g.js,reel.sh,reelcut.py} $S/; cp -r "$R/src" $S/lean/; ln -s "$R"/tools/ui48/{proto_g.py,g.sh,glyphs.txt,g} $S/lean/
-  cp "$R"/tools/*.py $S/lean/tools/; cp -r "$R/tools/sim" $S/lean/tools/; ln -sf "$R"/tools/ui48/tests/*.luau $S/lean/tools/sim/tests/; ln -s "$R/assets" $S/lean/assets
-  sed -i "s#$H#$S/lean#g; s#$S/patched.json#$S/lean/patched.json#" $S/lean/tools/sim/{host.luau,off.sh,sim.py}
-  patch -s -p0 $S/lean/src/ReplicatedStorage/Shared/Config.luau < "$R/tools/ui48/config-percobaan.diff"
-  $S/bl/bin/python "$R/tools/ui48/w/meadow.py"
-fi
+cp --update=none "$R"/assets/models/local/*.json $S/view/mesh/ # meshes that are not uploaded yet
+# RuStudio senders; the makers of the painted look, backgrounds for its pictures
+cp --update=none "$R"/tools/studio/* $S/; cp --update=none "$R"/tools/forge/figs.json $S/m3/; cp --update=none "$R"/tools/ui48/bg/* $S/l70/
+cp --update=none "$R"/tools/ui48/{sheet.py,sheet_g.js,reel.sh,reelcut.py,shots.sh} $S/
 echo "ready: cd $H && bash tools/check.sh && python3 tools/sim/sim.py export && tools/sim/off.sh signin"
