@@ -216,6 +216,24 @@ local LAND = {
 	astral = { rgb(178, 188, 240), rgb(84, 92, 160), rgb(110, 118, 184) },
 	void = { rgb(74, 58, 108), rgb(36, 24, 62), rgb(54, 38, 86) },
 }
+-- Meadows: patches of painted grass in the colour of the ground, and flowers (kit pieces meadow and blooms)
+local BLOOM = {
+	hub = rgb(255, 150, 190), bamboo = rgb(255, 236, 130), ember = rgb(255, 130, 60), storm = rgb(130, 200, 255), moon = rgb(240, 190, 255), celestial = rgb(255, 186, 90),
+	frost = rgb(150, 214, 255), abyss = rgb(255, 150, 170), dune = rgb(255, 120, 90), fungal = rgb(130, 255, 214), iron = rgb(255, 170, 80), blood = rgb(255, 70, 100),
+	prism = rgb(150, 240, 255), grave = rgb(200, 255, 220), astral = rgb(255, 230, 150), void = rgb(230, 130, 255),
+}
+local function meadow(pos, land, turn, parent, flowers)
+	for _, kind in ipairs({ "meadow", flowers and "blooms" or nil }) do
+		local g = place(kind, CFrame.new(pos) * CFrame.Angles(0, turn, 0), parent, 0.85 + turn % 1 * 0.4)
+		for _, p in ipairs(g and g:GetDescendants() or {}) do
+			if p:IsA("MeshPart") then
+				local h, s, v = (LAND[land] or LAND.hub)[1]:ToHSV()
+				p.Color = kind == "blooms" and BLOOM[land] or Color3.fromHSV(h, math.min(1, s * 1.15), math.min(1, v * 1.35 + 0.06))
+				p.CastShadow = false
+			end
+		end
+	end
+end
 local function island(center, radius, material, depth, land, into)
 	local c = LAND[land] or LAND.hub
 	local f = into or Map.Ground
@@ -406,6 +424,10 @@ local function buildHub()
 		stretch("plazaarc", CFrame.Angles(0, math.rad(k * 45), 0), 1, 1, hub, function(p)
 			p.Name, p.CastShadow = "Plaza", false
 		end)
+	end
+	for k = 0, 3 do
+		local a = math.rad(k * 90)
+		paint(Vector3.new((math.cos(a) + math.sin(a)) * PLAZA / 2, 0.42, (math.sin(a) - math.cos(a)) * PLAZA / 2), PLAZA, "rbxassetid://999000117", rgb(255, 255, 255), 0, -k * 90, hub)
 	end
 	disc(Vector3.new(0, 0.34, 0), PLAZA, 1.4, IVORY, Enum.Material.SmoothPlastic, hub, { Name = "Walk", Transparency = 1, CastShadow = false, CanTouch = false, CanQuery = false })
 	for i, r in ipairs({ 33, 28, 23 }) do
@@ -887,6 +909,16 @@ local function buildHub()
 			end
 		end
 	end
+	for x = -R, R, 10 do -- the lawns grow over
+		for z = -R, R, 10 do
+			local pos = Vector3.new(x + rng:NextNumber(-3, 3), 0.2, z + rng:NextNumber(-3, 3))
+			local d = pos.Magnitude
+			if d < R - 14 and d > PLAZA + 6 and math.abs(d - 150) > 17 and free(pos, 2.5) then
+				meadow(pos, "hub", rng:NextNumber(0, 6.28), deco, placed % 3 == 0)
+				placed += 1
+			end
+		end
+	end
 end
 
 -- centre mark, its colour, how faint, inner colour, worn patches and theirs
@@ -1059,6 +1091,15 @@ local function buildStage(i)
 		for k = 1, 10 do
 			local p = c + polar(face + k * 36, 53.5)
 			set(tree, p, 1.15, rng:NextNumber(0, 6.28), 4.5)
+		end
+	end
+	for k = 1, 46 do -- growth from the ring of the arena out to the rim, thicker outside
+		local p = c + polar(k * 137.5, 36 + 17 * math.sqrt(k / 46))
+		local d = p - c
+		if math.abs(d:Cross(dirIn).Y) > 13 or d:Dot(-dirIn) < 0 and (last or d:Dot(dirOut) < 0 or math.abs(d:Cross(dirOut).Y) > 13) then
+			if (Vector3.new(p.X, 0, p.Z) - Vector3.new(pad.X, 0, pad.Z)).Magnitude > 9 then
+				meadow(p, zone.id, k * 1.7, f, k % 3 == 0)
+			end
 		end
 	end
 	for _, side in ipairs({ -1, 1 }) do

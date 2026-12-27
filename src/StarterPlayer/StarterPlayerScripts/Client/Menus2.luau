@@ -42,13 +42,12 @@ end
 -- Summons ---------------------------------------------------------------------------------------------
 local function buildFollowers()
 	local w = Menus.Window("Summons", "Summons", "Summons", rgb(60, 176, 214), UDim2.fromOffset(860, 560))
-	local counts = K.label(w.head, "", 19, u2(0, 250, 0, 0), u2(1, -330, 1, 0), C.ivory, Enum.TextXAlignment.Right, 2)
+	local counts = K.label(w.head, "", 19, u2(0, 480, 0, 0), u2(1, -890, 1, 0), C.ivory, nil, 2)
 	local grid = Scroll(w.body, u2(0.66, 0, 1, -58))
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(98, 116), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
 	local empty = K.label(w.body, "No summons yet.\nOpen a scroll at the Summoning Gate!", 24, u2(0, 0, 0.3, 0), u2(0.66, 0, 0, 80), C.soft, nil, 2)
 	local side = new("Frame", { BackgroundColor3 = C.deep, Size = u2(0.34, -14, 1, -4), Position = u2(0.66, 14, 0, 2), Parent = w.body })
-	K.corner(side, 18)
-	local ss = K.stroke(side, C.cyan, 3)
+	local ss = K.paper(side, nil, C.cyan)
 	local vp = K.viewport(side, nil, u2(1, -20, 0, 200), u2(0, 10, 0, 6))
 	local name = K.label(side, "", 25, u2(0, 6, 0, 206), u2(1, -12, 0, 32), nil, nil, 3)
 	local rar = K.label(side, "", 18, u2(0, 6, 0, 238), u2(1, -12, 0, 22), nil, nil, 2)
@@ -124,8 +123,7 @@ local function buildFollowers()
 			local c = cards[key]
 			if not c then
 				local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = r.dark, Parent = grid })
-				K.corner(b, 14)
-				local st = K.stroke(b, summon.gilded and C.gold or r.color, 3)
+				local st = K.paper(b, r.dark, summon.gilded and C.gold or r.color)
 				local v = K.viewport(b, Assets.Summons:FindFirstChild(summon.id), UDim2.fromOffset(90, 82), u2(0.5, 0, 0, 2), Vector2.new(0.5, 0))
 				tintGold(v, summon.gilded)
 				local value = K.label(b, "", 18, u2(0, 4, 1, -30), u2(1, -8, 0, 24), C.gold, nil, 2)
@@ -180,8 +178,7 @@ local function buildScroll()
 	local cells = {}
 	for i = 1, 5 do
 		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = C.row, Size = UDim2.fromOffset(112, 212), LayoutOrder = i, Parent = row })
-		K.corner(b, 16)
-		local st = K.stroke(b, C.ink, 3)
+		local st = K.paper(b, C.row, C.ink)
 		local v = K.viewport(b, nil, UDim2.fromOffset(104, 96), u2(0.5, 0, 0, 4), Vector2.new(0.5, 0))
 		local n = K.label(b, "", 15, u2(0, 4, 0, 100), u2(1, -8, 0, 36), nil, nil, 2)
 		local m = K.label(b, "", 17, u2(0, 4, 0, 136), u2(1, -8, 0, 22), C.gold, nil, 2)
@@ -208,7 +205,6 @@ local function buildScroll()
 		local scroll = Config.ScrollById[w.scroll]
 		w.title.Text = scroll.name
 		w.icon.Image = K.Icons["Scroll_" .. scroll.id]
-		w.head.BackgroundColor3 = scroll.c
 		for i, e in ipairs(scroll.summons) do
 			local c = cells[i]
 			local def = Config.Summons[e[1]]
@@ -217,7 +213,7 @@ local function buildScroll()
 				c.id = e[1]
 				c.v.set(Assets.Summons:FindFirstChild(e[1]))
 			end
-			c.b.BackgroundColor3 = r.dark
+			c.st.Face = r.dark
 			c.st.Color = r.color
 			c.n.Text = def.name
 			c.m.Text = "x" .. def.mult
@@ -328,7 +324,7 @@ end
 
 local function buildQuests()
 	local w = Menus.Window("Quests", "Quests", "Quests", rgb(226, 92, 88), UDim2.fromOffset(660, 540))
-	K.button({ Parent = w.head, Size = UDim2.fromOffset(130, 44), Position = u2(1, -74, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = rgb(222, 170, 48), Text = "Titles", TextSize = 21, Icon = "Titles", OnClick = function()
+	K.button({ Parent = w.head, Size = UDim2.fromOffset(130, 44), Position = u2(1, -420, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = rgb(222, 170, 48), Text = "Titles", TextSize = 21, Icon = "Titles", OnClick = function()
 		Menus.Open("Titles")
 	end })
 	local kind = "daily"
@@ -342,10 +338,10 @@ local function buildQuests()
 			w.refresh(State.data)
 		end
 	end, 126)
-	local timer = K.label(w.body, "", 17, u2(0, 412, 0, 0), u2(1, -418, 0, 44), C.gold, Enum.TextXAlignment.Right, 2)
+	local timer = K.label(w.body, "", 17, u2(0, -206, 0, 206), UDim2.fromOffset(200, 26), C.gold, Enum.TextXAlignment.Left, 2)
 	local rows = { daily = {}, weekly = {} } -- daily: one for everything a day may ask for, five of them shown
 	for k, list in pairs(Config.Quests) do
-		local s = Scroll(w.body, u2(1, 0, 1, -54), u2(0, 0, 0, 54))
+		local s = Scroll(w.body, UDim2.fromScale(1, 1))
 		K.list(s, nil, 10)
 		pages[k] = s
 		for i, q in ipairs(list) do
@@ -374,14 +370,12 @@ local function buildQuests()
 	wk.sub.Text = string.gsub(rewardText(Config.QuestChest.weekly, State.data or { bestStage = 1 }), "Moon ", "")
 	K.press(wk.btn.frame, open("weekly"))
 	-- the day: every quest claimed fills a fifth of the bar and opens its next chest; a tap on any opens all that are ready
-	local act = new("TextButton", { Name = "Activity", Text = "", AutoButtonColor = false, BackgroundColor3 = rgb(92, 62, 30), Size = u2(1, 0, 0, 112), LayoutOrder = 0, Parent = pages.daily })
-	K.corner(act, 16)
-	K.stroke(act, C.ink, 3)
-	K.gradient(act, Color3.new(1, 1, 1), rgb(176, 182, 214))
+	local act = new("TextButton", { Name = "Activity", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = u2(1, 0, 0, 112), LayoutOrder = 0, Parent = pages.daily })
 	K.press(act, open("daily"))
 	local actL = K.label(act, "", 19, u2(0, 12, 0, 6), u2(0, 92, 1, -12), C.gold, nil, 2)
 	local actBar = K.bar(act, u2(1, -160, 0, 16), u2(0, 112, 0, 40), C.gold, nil, 8)
 	local chests = {}
+	K.wear(K.cut(act, "sheet", u2(1, 10, 1, -4), u2(0.5, 0, 0.5, 0), Vector2.new(0.5, 0.5), nil, 0, 0), "ImageColor3", "ink")
 	for i, def in ipairs(Config.Activity) do
 		local at = i / #Config.Activity
 		local c = K.icon(actBar.back, "Chest", UDim2.fromOffset(i == 5 and 62 or 50, i == 5 and 62 or 50), UDim2.fromScale(at, 0.5), Vector2.new(0.5, 0.5))
@@ -395,7 +389,7 @@ local function buildQuests()
 	road.sub.Position, road.sub.Size = u2(0, 78, 0, 40), u2(1, -90, 0, 26)
 	road.btn.frame.Visible = false
 	-- the month: its treasure on top, its tasks below
-	local mp = Scroll(w.body, u2(1, 0, 1, -54), u2(0, 0, 0, 54))
+	local mp = Scroll(w.body, UDim2.fromScale(1, 1))
 	K.list(mp, nil, 10)
 	pages.monthly = mp
 	local top = new("Frame", { Name = "Treasure", Size = u2(1, 0, 0, 178), LayoutOrder = 0, Parent = mp })
@@ -537,9 +531,9 @@ local function buildDaily()
 		end
 		w.title.Text = i == 2 and w.fest and w.fest.name or "Daily Rewards"
 	end, 150)
-	local note = K.label(w.body, "", 17, u2(0, 490, 0, 0), u2(1, -494, 0, 44), C.gold, Enum.TextXAlignment.Right, 2)
+	local note = K.label(w.body, "", 17, u2(0, 0, 0, 324), u2(1, 0, 0, 30), C.gold, nil, 2)
 	for i = 1, 3 do
-		pages[i] = new("Frame", { Name = "Page" .. i, BackgroundTransparency = 1, Size = u2(1, 0, 0, 312), Position = u2(0, 0, 0, 52), Parent = w.body })
+		pages[i] = new("Frame", { Name = "Page" .. i, BackgroundTransparency = 1, Size = u2(1, 0, 0, 312), Parent = w.body })
 	end
 	-- seven days on a page, the last one large
 	local function week(page, list)
@@ -548,16 +542,14 @@ local function buildDaily()
 			local last = i == 7
 			local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
 			local f = new("Frame", { BackgroundColor3 = last and rgb(190, 110, 40) or C.row, Size = last and UDim2.fromOffset(170, 300) or UDim2.fromOffset(166, 144), Position = last and UDim2.fromOffset(534, 4) or UDim2.fromOffset(col * 176, 4 + row * 156), Parent = page })
-			K.corner(f, 16)
-			local st = K.stroke(f, C.ink, 3)
-			K.gradient(f, Color3.new(1, 1, 1), rgb(170, 176, 210))
+			local st = K.card(f, last and C.gold or C.row)
 			K.label(f, "Day " .. i, 20, u2(0, 0, 0, 4), u2(1, 0, 0, 26), nil, nil, 2.5)
 			if def.summon then
 				K.viewport(f, Assets.Summons:FindFirstChild(def.summon), u2(1, -16, 0, 170), u2(0, 8, 0, 34))
 			else
 				K.icon(f, rewardIcon(def), last and UDim2.fromOffset(120, 120) or UDim2.fromOffset(62, 62), last and u2(0.5, 0, 0, 62) or u2(0.5, 0, 0, 30), Vector2.new(0.5, 0))
 			end
-			local t = K.label(f, "", 17, u2(0, 4, 1, -50), u2(1, -8, 0, 24), C.gold, nil, 2)
+			local t = K.label(f, "", 17, u2(0, 4, 1, -50), u2(1, -8, 0, 24), last and C.ivory or C.gold, nil, 2)
 			local s = K.label(f, "", 16, u2(0, 4, 1, -26), u2(1, -8, 0, 22), C.green, nil, 2)
 			local pearls = def.pearls and rewardIcon(def) ~= "Pearl"
 			if def.seals or pearls then
@@ -571,7 +563,7 @@ local function buildDaily()
 				local text = plainText(c.def, d)
 				c.t.Text = text ~= "" and text or "+" .. c.def.pearls .. " Pearls"
 				c.s.Text = i <= done and "CLAIMED" or i == nextDay and "TODAY" or ""
-				c.st.Color = i == nextDay and C.gold or C.ink
+				c.st.pick(i == nextDay)
 			end
 		end
 	end
@@ -585,9 +577,8 @@ local function buildDaily()
 	for i, id in ipairs(N.guardians) do
 		local g = Config.Guardians[Config.GuardianIndex[id]]
 		local f = new("Frame", { Name = id, BackgroundColor3 = g.c2:Lerp(C.deep, 0.5), Size = UDim2.fromOffset(222, 240), Position = UDim2.fromOffset((i - 1) * 236 + 5, 70), Parent = pages[3] })
-		K.corner(f, 16)
-		K.stroke(f, g.c2, 3)
-		K.gradient(f, Color3.new(1, 1, 1), rgb(170, 176, 210))
+		K.paper(f, nil, g.c2)
+		K.blot(f, i, 150, u2(0.5, 0, 0, 74), g.c2)
 		K.viewport(f, Assets.Guardians:FindFirstChild(id), u2(1, -12, 0, 132), u2(0, 6, 0, 4), nil, { side = 0.35 })
 		K.label(f, g.name, 20, u2(0, 4, 0, 134), u2(1, -8, 0, 26), g.c1, nil, 2.5)
 		K.label(f, g.passive.text, 15, u2(0, 6, 0, 158), u2(1, -12, 0, 34), C.ivory, nil, 1.5).TextWrapped = true
@@ -653,9 +644,7 @@ local function buildGifts()
 	local cols = {}
 	for i, g in ipairs(Config.Gifts) do
 		local f = new("Frame", { BackgroundColor3 = g.c:Lerp(C.deep, 0.4), Size = UDim2.fromOffset(216, 340), Position = UDim2.fromOffset((i - 1) * 228, 4), Parent = w.body })
-		K.corner(f, 18)
-		K.stroke(f, C.ink, 3)
-		K.gradient(f, Color3.new(1, 1, 1), rgb(170, 170, 206))
+		K.card(f, g.c)
 		K.label(f, g.name, 23, u2(0, 0, 0, 6), u2(1, 0, 0, 30), nil, nil, 2.5)
 		K.icon(f, "Gifts", UDim2.fromOffset(86, 86), u2(0.5, 0, 0, 38), Vector2.new(0.5, 0))
 		local total = 0
@@ -712,16 +701,15 @@ local function buildSettings()
 	K.list(s, nil, 10)
 	local sliders = {}
 	local function slider(order, key, text, color)
-		local f = new("Frame", { BackgroundColor3 = color, Size = u2(1, 0, 0, 62), LayoutOrder = order, Parent = s })
-		K.corner(f, 16)
-		K.stroke(f, C.ink, 3)
+		local f = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 0, 62), LayoutOrder = order, Parent = s })
+		Menus.Stroke(f)
 		K.label(f, text, 24, u2(0, 18, 0, 0), UDim2.fromOffset(120, 62), nil, Enum.TextXAlignment.Left, 2.5)
 		local track = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = C.deep, Size = u2(1, -190, 0, 20), Position = u2(0, 160, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Parent = f })
 		K.corner(track, 10)
 		K.stroke(track, C.ink, 2)
-		local knob = new("Frame", { BackgroundColor3 = C.gold, Size = UDim2.fromOffset(32, 32), AnchorPoint = Vector2.new(0.5, 0.5), Position = u2(1, 0, 0.5, 0), Parent = track })
+		local knob = new("Frame", { BackgroundColor3 = color, Size = UDim2.fromOffset(32, 32), AnchorPoint = Vector2.new(0.5, 0.5), Position = u2(1, 0, 0.5, 0), Parent = track })
 		K.corner(knob, 16)
-		K.stroke(knob, C.ink, 2.5)
+		K.stroke(knob, C.ivory, 2.5)
 		local dragging, value = false, 1
 		local function move(x)
 			value = math.clamp((x - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)

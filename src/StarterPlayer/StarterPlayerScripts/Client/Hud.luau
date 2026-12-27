@@ -119,6 +119,9 @@ end
 -- Gain popups near the character -----------------------------------------------------------------------------
 local popups = {}
 local function gain(amount, click)
+	if ui.hidden then
+		return
+	end
 	local cam = workspace.CurrentCamera
 	local hrp = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
 	if not hrp then
@@ -403,7 +406,7 @@ local function buildBottom()
 		end)
 	end
 	-- health
-	ui.hp = K.bar(f, UDim2.fromOffset(404, 22), u2(0.5, 10, 0, 90), C.green, Vector2.new(0.5, 0), 11)
+	ui.hp = K.vital(f, touch and 372 or 420, 20, touch and u2(0.5, 14, 0, 60) or u2(0.5, 10, 0, 93), C.green, Vector2.new(0.5, 0))
 	ui.hpL = K.label(ui.hp.back, "100 / 100", 15, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
 	-- level
 	ui.xp = K.bar(f, UDim2.fromOffset(424, 38), u2(0.5, 10, 0, 118), C.gold, Vector2.new(0.5, 0), 16)
@@ -804,8 +807,11 @@ local function buildTop()
 		ui.votes[id] = b
 	end
 	-- stage boss
-	ui.boss = K.bar(f, UDim2.fromOffset(380, 34), u2(0.5, -25, 0, 46), C.red, Vector2.new(0.5, 0), 15)
-	ui.bossL = K.label(ui.boss.back, "", 18, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2.5)
+	ui.boss = K.vital(f, 560, 24, u2(0.5, 0, 0, 58), Color3.fromRGB(255, 54, 84), Vector2.new(0.5, 0))
+	ui.bossS = K.art(ui.boss.back, "band", UDim2.fromOffset(440, 74), u2(0.5, 0, 0, -24), Vector2.new(0.5, 0.5), Color3.fromRGB(214, 30, 72), 0, 0)
+	ui.bossS.Rotation = -1.5
+	ui.bossL = K.label(ui.boss.back, "", 30, u2(0, 0, 0, -44), u2(1, 0, 0, 38), nil, nil, 2)
+	ui.bossN = K.label(ui.boss.back, "", 18, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 1.5)
 	ui.boss.back.Visible = false
 	ui.stageL = K.label(f, "", 23, u2(0, 0, 0, 96), UDim2.fromOffset(380, 30), C.ivory, nil, 3)
 	-- fighters ranking and drops
@@ -1207,7 +1213,7 @@ end
 local shown = { chi = 0, coins = 0 }
 local function refreshStats(d, mult)
 	ui.xp.set(d.xp / Formulas.xpNeeded(d.level))
-	ui.lvl.Text = "Level " .. d.level .. "   Rank " .. (d.rank or 1)
+	ui.lvl.Text = tostring(d.level)
 	ui.xpL.Text = Format.num(d.xp) .. " / " .. Format.num(Formulas.xpNeeded(d.level))
 	ui.pearlL.Text = Format.num(d.pearls + (State.restricted and 0 or d.pearlsPaid))
 	ui.bagIcon.Image = K.Icons.Sheets.mats
@@ -1649,10 +1655,18 @@ function Hud.Start()
 		end
 	end)
 	State.On("BossBar", function(name, hp, max)
+		local new = name and not ui.boss.back.Visible
 		ui.boss.back.Visible = name ~= nil
 		if name then
-			ui.boss.set(hp / max)
-			ui.bossL.Text = name .. "   " .. Format.num(hp) .. " / " .. Format.num(max)
+			ui.boss.set(hp / max, new)
+			ui.bossL.Text = name
+			ui.bossN.Text = Format.num(hp) .. " / " .. Format.num(max)
+			if new then -- it opens from its middle, the name comes down into place
+				ui.boss.enter()
+				K.enter(ui.bossS, -900, 0, 0.42)
+				K.enter(ui.bossL, 160, 0, 0.5, 0.14)
+				K.fade(ui.bossL, 0.4, 0.12)
+			end
 		end
 	end)
 	State.On("Fx:KnockOut", function(info)
@@ -1776,7 +1790,7 @@ function Hud.Start()
 			local hp, max = State.duelHp or hum.Health, State.duelHp and Config.Duel.hp or hum.MaxHealth
 			local r = hp / max
 			ui.hp.set(r)
-			ui.hp.fill.BackgroundColor3 = r > 0.5 and C.green or (r > 0.25 and C.orange or C.red)
+			ui.hp.tint(r > 0.5 and Color3.fromRGB(78, 226, 92) or r > 0.3 and Color3.fromRGB(255, 184, 40) or Color3.fromRGB(255, 62, 84))
 			ui.hpL.Text = math.ceil(hp) .. " / " .. math.ceil(max)
 		end
 		local now = os.clock()

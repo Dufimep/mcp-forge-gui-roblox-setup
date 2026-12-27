@@ -15,6 +15,7 @@ local Alive = require(script.Parent.Alive)
 local BossAnim = require(script.Parent.BossAnim)
 local BossFx = require(script.Parent.BossFx)
 local Epic = require(script.Parent.Epic)
+local K = require(script.Parent.UIKit)
 local Icons = require(ReplicatedStorage.Shared.Icons)
 local Forge = require(ReplicatedStorage.Shared.Forge)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -31,34 +32,9 @@ local function makeBar(part, def, boss, look)
 	g.StudsOffsetWorldSpace = Vector3.new(0, def.height * 0.5 * (look.size or 1) + (boss and 2.6 or 1.4), 0)
 	g.LightInfluence = 0
 	g.MaxDistance = 120
-	local name = Instance.new("TextLabel")
-	name.BackgroundTransparency = 1
-	name.Size = UDim2.fromScale(1, 0.55)
-	name.Font = Enum.Font.FredokaOne
-	name.TextScaled = true
-	name.TextColor3 = boss and Color3.fromRGB(255, 130, 120) or look.color or Color3.new(1, 1, 1)
-	name.Text = look.name or def.name
-	local st = Instance.new("UIStroke")
-	st.Thickness = 2
-	st.Color = Color3.fromRGB(24, 18, 46)
-	st.Parent = name
-	name.Parent = g
-	local back = Instance.new("Frame")
-	back.Size = UDim2.fromScale(0.9, 0.3)
-	back.Position = UDim2.fromScale(0.05, 0.62)
-	back.BackgroundColor3 = Color3.fromRGB(24, 18, 46)
-	back.BorderSizePixel = 0
+	local fill = K.foe(g, look.name or def.name, boss and Color3.fromRGB(255, 176, 120) or look.color or Color3.new(1, 1, 1), boss or look.color ~= nil)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0.5, 0)
-	c.Parent = back
-	local fill = Instance.new("Frame")
-	fill.Size = UDim2.new(1, -4, 1, -4)
-	fill.Position = UDim2.fromOffset(2, 2)
-	fill.BackgroundColor3 = boss and Color3.fromRGB(255, 80, 90) or look.color or Color3.fromRGB(110, 230, 100)
-	fill.BorderSizePixel = 0
-	c:Clone().Parent = fill
-	fill.Parent = back
-	back.Parent = g
 	local brk
 	if look.brk then
 		-- the guard: broken, it takes far more
@@ -148,8 +124,7 @@ end
 function Enemies.SetHp(e, hp)
 	e.hp = hp
 	local r = math.clamp(hp / e.max, 0, 1)
-	e.fill.Size = UDim2.new(r, -4, 1, -4)
-	e.fill.Visible = r > 0.02
+	e.fill.set(r)
 	if e.boss then
 		State.Emit("BossBar", e.def.name, hp, e.max)
 	end

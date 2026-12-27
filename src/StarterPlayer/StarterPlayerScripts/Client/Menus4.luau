@@ -171,7 +171,7 @@ local function buildStatus()
 			local h = K.label(p1, s[1]:upper(), 14, UDim2.new(), u2(1, 0, 0, i == 1 and 22 or 32), C.soft, LEFT, 0)
 			h.LayoutOrder, h.TextYAlignment = i, Enum.TextYAlignment.Bottom
 		else
-			local f = new("Frame", { BackgroundColor3 = C.row, BackgroundTransparency = 0.45, Size = u2(1, 0, 0, 34), LayoutOrder = i, Parent = p1 })
+			local f = new("Frame", { BackgroundColor3 = C.deep, BackgroundTransparency = 0.2, Size = u2(1, 0, 0, 34), LayoutOrder = i, Parent = p1 })
 			K.corner(f, 12)
 			local ic = K.icon(f, s[1], UDim2.fromOffset(20, 20), u2(0, 11, 0.5, 0), Vector2.new(0, 0.5))
 			K.label(f, s[2], 17, u2(0, 42, 0, 0), u2(0.6, -42, 1, 0), C.ivory, LEFT, 0, K.Body)

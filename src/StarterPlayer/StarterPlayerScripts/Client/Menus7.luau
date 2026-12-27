@@ -734,19 +734,17 @@ end
 -- The Pearl Shop -----------------------------------------------------------------------------------------------------------
 local function buildShop()
 	local w = Menus.Window("Pearls", "Pearl Shop", "Pearl", rgb(92, 112, 220), UDim2.fromOffset(960, 600))
-	K.button({ Parent = w.head, Size = UDim2.fromOffset(170, 44), Position = u2(1, -74, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = C.green, Text = "Free Pearls", TextSize = 21, OnClick = function()
+	K.button({ Parent = w.head, Size = UDim2.fromOffset(170, 44), Position = u2(1, -420, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = C.green, Text = "Free Pearls", TextSize = 21, OnClick = function()
 		Menus.Open("FreePearls")
 	end }).frame.Name = "Free"
-	local have = K.label(w.head, "", 24, u2(1, -540, 0, 0), u2(0, 280, 1, 0), WHITE, RIGHT, 3)
-	local s = Menus.Scroll(w.body, u2(1, 0, 1, -30))
+	local s = Menus.Scroll(w.body, u2(1, 0, 1, -44))
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(292, 132), CellPadding = UDim2.fromOffset(11, 11), SortOrder = Enum.SortOrder.LayoutOrder, Parent = s })
-	local foot = K.label(w.body, "Moon Pearls come from daily and weekly quests, the daily chest, new islands, realm lords, goals, the season and the Quiet Garden.", 16, u2(0, 4, 1, -26), u2(1, -8, 0, 26), C.soft, nil, 1.5)
+	local foot = K.label(w.body, "Moon Pearls come from daily and weekly quests, the daily chest, new islands, realm lords, goals, the season and the Quiet Garden.", 16, u2(0, 4, 1, -40), u2(1, -8, 0, 38), C.soft, nil, 1.5)
 	foot.TextWrapped = true
 	local function card(order, key, c)
 		local f = new("Frame", { Name = key, BackgroundColor3 = c:Lerp(C.deep, 0.64), LayoutOrder = order, Parent = s })
-		K.corner(f, 16)
-		K.stroke(f, c, 2.5)
-		K.gradient(f, WHITE, rgb(160, 160, 196))
+		K.paper(f, nil, c)
+		K.blot(f, order, 96, UDim2.fromOffset(46, 47), c)
 		local t = K.label(f, "", 19, u2(0, 88, 0, 5), u2(1, -94, 0, 26), c:Lerp(WHITE, 0.45), LEFT, 2.5)
 		local note = K.label(f, "", 16, u2(0, 88, 0, 31), u2(1, -94, 0, 50), C.ivory, LEFT, 1.5)
 		local b = K.button({ Parent = f, Size = UDim2.fromOffset(150, 42), Position = u2(1, -8, 1, -7), AnchorPoint = Vector2.new(1, 1), Color = C.green, Text = "", TextSize = 21 })
@@ -806,7 +804,6 @@ local function buildShop()
 	function w.refresh(d)
 		local now = State.Now()
 		local day = math.floor(now / 86400)
-		have.Text = Format.num(d.pearls + d.pearlsPaid) .. " Pearls"
 		top.f.Visible = false
 		for _, o in ipairs(State.store) do
 			top.f.Visible = top.f.Visible or string.sub(o.key, 1, 6) == "pearls"
@@ -856,7 +853,7 @@ local FREE = {
 }
 local function buildFree()
 	local w = Menus.Window("FreePearls", "Free Moon Pearls", "Pearl", rgb(92, 112, 220), UDim2.fromOffset(760, 560))
-	K.button({ Parent = w.head, Size = UDim2.fromOffset(150, 44), Position = u2(1, -74, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = ROSE, Text = "Pearl Shop", TextSize = 21, OnClick = function()
+	K.button({ Parent = w.head, Size = UDim2.fromOffset(150, 44), Position = u2(1, -420, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), Color = ROSE, Text = "Pearl Shop", TextSize = 21, OnClick = function()
 		Menus.Open("Pearls")
 	end }).frame.Name = "Shop"
 	local top = K.label(w.body, "", 23, u2(0, 6, 0, 0), u2(1, -12, 0, 32), C.gold, LEFT, 2.5)

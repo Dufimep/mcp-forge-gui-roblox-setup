@@ -43,9 +43,8 @@ local function buildStore()
 	local cards = {}
 	for i, p in ipairs(Gate.Products) do
 		local f = new("Frame", { Name = p.key, BackgroundColor3 = p.c:Lerp(C.deep, 0.62), LayoutOrder = i, Visible = false, Parent = s })
-		K.corner(f, 18)
-		K.stroke(f, p.c, 3)
-		K.gradient(f, WHITE, rgb(160, 160, 196))
+		K.paper(f, nil, p.c)
+		K.blot(f, i, 116, u2(0, 54, 0.5, 0), p.c)
 		local vp
 		if p.contract then
 			vp = K.viewport(f, nil, UDim2.fromOffset(100, 108), u2(0, 4, 0.5, 0), Vector2.new(0, 0.5), { side = 0.35 })

@@ -121,16 +121,13 @@ local function build()
 	ui.root, ui.gui = root, gui
 	-- the bubble
 	local b = new("Frame", { Name = "Bubble", BackgroundColor3 = C.navy, Size = UDim2.fromOffset(WIDE, HIGH), Position = u2(0.5, 0, 0, -150), AnchorPoint = Vector2.new(0.5, 0), Visible = false, Parent = root })
-	K.corner(b, 24)
-	K.stroke(b, C.ink, 4)
-	K.gradient(b, Color3.new(1, 1, 1), Color3.fromRGB(184, 190, 224))
+	b.BackgroundTransparency = 1
+	K.wear(K.art(b, "band", u2(1, 150, 1, 54), u2(0.5, 16, 0.5, 0), Vector2.new(0.5, 0.5), nil, 0.06, 0), "ImageColor3", "ink")
 	ui.bubble = b
 	ui.bubbleScale = new("UIScale", { Parent = b })
 	-- whoever speaks leans out of it
 	local disc = new("Frame", { Name = "Who", BackgroundColor3 = C.purple, Size = UDim2.fromOffset(116, 116), Position = u2(0, -34, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), ZIndex = 3, Parent = b })
-	K.corner(disc, 58)
-	K.stroke(disc, C.ink, 4)
-	K.gradient(disc, Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 190))
+	disc.BackgroundTransparency = 1
 	ui.disc = disc
 	ui.face = K.viewport(disc, nil, u2(1, 6, 1, 26), u2(0.5, 0, 1, 2), Vector2.new(0.5, 1), { side = 0.32, zoom = 0.86 })
 	ui.face.frame.ZIndex = 4
@@ -417,11 +414,9 @@ local function buildGuide()
 	local things = new("Frame", { Name = "Things", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = w.body })
 	for i, t in ipairs(TILES) do
 		local f = new("Frame", { BackgroundColor3 = t[3]:Lerp(C.ink, 0.5), Size = u2(0.25, -16, 0, 236), Position = u2(0.25 * (i - 1), 8, 0, 6), Parent = main })
-		K.corner(f, 20)
-		K.stroke(f, C.ink, 3)
-		K.gradient(f, Color3.new(1, 1, 1), Color3.fromRGB(176, 176, 204))
+		K.card(f, t[3])
 		K.icon(f, t[2], UDim2.fromOffset(92, 92), u2(0.5, 0, 0, 12), Vector2.new(0.5, 0))
-		local h = K.label(f, t[1], 25, u2(0, 4, 0, 106), u2(1, -8, 0, 32), t[3]:Lerp(Color3.new(1, 1, 1), 0.25), nil, 3)
+		local h = K.label(f, t[1], 25, u2(0, 4, 0, 106), u2(1, -8, 0, 32), C.ivory, nil, 3)
 		h.TextScaled, h.TextWrapped = true, false
 		new("UITextSizeConstraint", { MaxTextSize = 25, Parent = h })
 		local l = K.label(f, t[4], 17, u2(0, 10, 0, 140), u2(1, -20, 0, 90), nil, nil, 1.5, K.Body)
@@ -464,9 +459,8 @@ local function buildGuide()
 	-- what every item is for
 	for i, t in ipairs(THINGS) do
 		local f = new("TextButton", { Name = t[1], Text = "", AutoButtonColor = false, BackgroundColor3 = t[3]:Lerp(C.ink, 0.62), Size = u2(0.5, -12, 0, 92), Position = u2((i - 1) % 2 * 0.5, 6, 0, 4 + (i - 1) // 2 * 100), Parent = things })
-		K.corner(f, 18)
-		K.stroke(f, C.ink, 3)
-		K.gradient(f, Color3.new(1, 1, 1), Color3.fromRGB(186, 186, 212))
+		K.paper(f, nil, t[3])
+		K.blot(f, i, 88, u2(0, 45, 0.5, 0), t[3])
 		K.icon(f, t[2], UDim2.fromOffset(74, 74), u2(0, 8, 0.5, 0), Vector2.new(0, 0.5))
 		K.label(f, t[1], 21, u2(0, 92, 0, 6), u2(1, -100, 0, 26), t[3]:Lerp(Color3.new(1, 1, 1), 0.3), Enum.TextXAlignment.Left, 2.5).TextWrapped = false
 		local what = K.label(f, t[4], 18, u2(0, 92, 0, 32), u2(1, -100, 0, 24), nil, Enum.TextXAlignment.Left, 1.5, K.Body)
@@ -522,7 +516,7 @@ local function road()
 	end
 	local a, b = Tutorial.Road(d)
 	local on = a < b and not State.guided and State.stage == nil and not Hud.ui.voteRow.Visible and not me:GetAttribute("InTitan") and not me:GetAttribute("InDuel") and not me:GetAttribute("Watching")
-	ui.road.Visible = on
+	ui.road.Visible = false
 	if on and ui.roadAt ~= a then
 		ui.roadAt = a
 		ui.roadL.Text = "VOID THRONE   " .. a .. " / " .. b

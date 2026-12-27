@@ -1,9 +1,11 @@
 -- StarterPlayer.StarterPlayerScripts.Client.Menus (ModuleScript)
 -- Window system plus Guardians, Awaken, Beasts, Realms, Rebirth and Titles.
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Formulas = require(ReplicatedStorage.Shared.Formulas)
@@ -37,6 +39,11 @@ local function blur(on)
 	end
 end
 Menus.Blur = blur
+-- the screen of the fight goes away while a window is open
+local function field(on)
+	State.Emit("Field", on)
+	GuiService.TouchControlsEnabled = on -- the stick and JUMP lay over the pages
+end
 
 
 function Menus.Close()
@@ -49,8 +56,15 @@ function Menus.Close()
 		w.closed()
 	end
 	blur(false)
+	field(true)
 	Sound.Play("shut", 1, 0.3)
-	local tw = K.tween(w.scale, 0.14, { Scale = 0.6 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	w.scale.Scale = 1
+	local tw = K.tween(w.scale, 0.2, { Scale = 0.999 })
+	if w.go then
+		w.go()
+	else
+		K.sweep(true)
+	end
 	tw.Completed:Connect(function(s)
 		if s == Enum.PlaybackState.Completed and Menus.current ~= w then
 			w.frame.Visible = false
@@ -79,76 +93,260 @@ function Menus.Open(name, arg, fromPad)
 			Menus.current.closed()
 		end
 	end
+	local was = Menus.current
+	K.setMood(State.look and State.look.name)
 	Menus.current = w
+	w.scale.Scale = 1
 	w.fromPad = fromPad == true
 	w.arg = arg or w.arg
 	w.frame.Visible = true
-	w.scale.Scale = 0.6
-	K.tween(w.scale, 0.24, { Scale = 1 }, Enum.EasingStyle.Back)
 	blur(true)
+	field(false)
+	w.count(State.data)
 	if w.refresh then
 		w.refresh(State.data)
 	end
+	w.come(was)
 end
 
 -- A titled window. Returns { frame, body, refresh = fn }.
+local SIGN = { Guardians = "Guardians", Awaken = "Awaken", Beasts = "Beasts", Realms = "Realms", Rebirth = "Rebirth", Titles = "Medal", Quests = "Quests", Daily = "Daily", Gifts = "Gifts", Settings = "Settings", Codes = "Codes", Store = "Store", Party = "Party", Techniques = "Techniques", Summons = "Summons", Forge = "Forge", Season = "Season", Duel = "Duel", Pearls = "Pearl", FreePearls = "Pearl", Admin = "Crown", Fuse = "Summons", Guide = "Quests" }
+local MID, WHITE = Vector2.new(0.5, 0.5), Color3.new(1, 1, 1)
+-- beside a narrow page stands who fights beside you: one figure for all windows
+local guest
+local function visit(w, back)
+	local d = State.data
+	local def = Config.Guardians[Config.GuardianIndex[d.guardian]]
+	if not guest then
+		local at = new("Frame", { Name = "Guest", BackgroundTransparency = 1, Size = UDim2.fromOffset(760, 760), AnchorPoint = MID, ZIndex = 3 })
+		guest = { at = at, ring = K.wear(K.art(at, "ring", UDim2.fromScale(0.74, 0.74), UDim2.fromScale(0.5, 0.5), MID, nil, 0.05, 1), "ImageColor3", "glow") }
+		guest.vp = K.viewport(at, nil, UDim2.fromScale(1, 1), nil, nil, { side = 0.5, zoom = 1.02 })
+		guest.vp.frame.ZIndex = 2
+		RunService.RenderStepped:Connect(function()
+			if Menus.current and Menus.current.guest then
+				local now = os.clock()
+				guest.ring.Rotation = now * 9 % 360
+				guest.vp.spin(-0.35 + math.sin(now * 0.7) * 0.12)
+				guest.vp.frame.Position = UDim2.fromOffset(0, math.sin(now * 1.5) * 6)
+			end
+		end)
+	end
+	guest.at.Parent, guest.at.Position = back, u2(1, w.shift and -130 or -178, 0.5, 34)
+	if guest.id ~= d.guardian then
+		guest.id = d.guardian
+		guest.vp.set(Assets.Guardians:FindFirstChild(def.look or def.id))
+	end
+	K.enter(guest.at, 460, 0, 0.7, 0.12)
+	K.pop(guest.ring, 0.7, 0.2, 0.3)
+end
 function Menus.Window(name, title, icon, color, size)
-	local f = K.panel(root, size, u2(0.5, 0, 0.5, -14), Vector2.new(0.5, 0.5))
-	f.Name = name
-	f.Visible = false
-	f.Active = true
-	K.pattern(f, 0.95, 20)
-	local head = new("Frame", { BackgroundColor3 = color, Size = u2(1, 0, 0, 64), Parent = f })
-	K.corner(head, 20)
-	K.gradient(head, Color3.new(1, 1, 1), rgb(190, 190, 214))
-	K.pattern(head, 0.84, 20)
-	new("Frame", { BackgroundColor3 = C.gold, Size = u2(1, 0, 0, 3), Position = u2(0, 0, 1, -3), Parent = head })
-	local headIcon = K.icon(head, icon, UDim2.fromOffset(60, 60), u2(0, 14, 0.5, 0), Vector2.new(0, 0.5))
-	local t = K.label(head, title, 34, u2(0, 84, 0, 0), u2(1, -170, 1, 0), nil, Enum.TextXAlignment.Left, 3)
+	local f = new("Frame", { Name = name, BackgroundTransparency = 1, Size = size, Position = u2(0.5, 0, 0.5, -4), AnchorPoint = MID, Visible = false, Active = true, Parent = root })
+	-- the whole screen behind it is the painted sky of the island you stand on; ink runs in from the left, where the words are
+	local back = new("Frame", { Name = "Back", Active = true, BackgroundColor3 = C.ink, Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = MID, ZIndex = -5, ClipsDescendants = true, Parent = f })
+	local sky = K.sky(back)
+	local shade = K.wear(new("Frame", { Name = "Shade", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = back }), "BackgroundColor3", "ink")
+	local tint = new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.3, 0.58), NumberSequenceKeypoint.new(0.62, 0.86), NumberSequenceKeypoint.new(1, 0.94) }), Rotation = 12, Parent = shade })
+	-- and a little at the foot, so that small words stand on it
+	local low = K.wear(new("Frame", { Name = "Low", Size = UDim2.fromScale(1, 0.34), Position = UDim2.fromScale(0, 0.66), ZIndex = 2, Parent = back }), "BackgroundColor3", "ink")
+	new("UIGradient", { Transparency = NumberSequence.new(1, 0.35), Rotation = 90, Parent = low })
+	local head = new("Frame", { Name = "Head", BackgroundTransparency = 1, Size = u2(1, 0, 0, 64), Position = u2(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Parent = f })
+	local swash = K.wear(K.art(head, "band", UDim2.fromOffset(470, 92), u2(0, -46, 0.5, 2), Vector2.new(0, 0.5), nil, 0, 0), "ImageColor3", "main")
+	swash.Rotation = -2
+	local headIcon = K.icon(head, SIGN[name] or "Star", UDim2.fromOffset(74, 74), u2(0, 52, 0.5, 2), MID)
+	headIcon.Rotation = -8
+	local t = K.label(head, title, 31, u2(0, 102, 0, -1), u2(0.5, -102, 1, 0), WHITE, Enum.TextXAlignment.Left, 2)
 	t.TextWrapped = false
-	local x = K.button({ Parent = head, Size = UDim2.fromOffset(50, 48), Position = u2(1, -60, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Color = C.red, Text = "X", TextSize = 28, OnClick = Menus.Close })
-	x.frame.Name = "Close"
-	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Size = u2(1, -32, 1, -84), Position = UDim2.fromOffset(16, 74), Parent = f })
-	local w = { name = name, frame = f, body = body, head = head, title = t, icon = headIcon, scale = new("UIScale", { Parent = f }) }
+	local x = new("TextButton", { Name = "Close", Text = "", BackgroundTransparency = 1, Size = UDim2.fromOffset(58, 58), Position = u2(1, 4, 0.5, 2), AnchorPoint = Vector2.new(1, 0.5), Parent = head })
+	K.wear(K.art(x, "disc", u2(1, 5, 1, 7), u2(0.5, 0, 0.5, 3), MID), "ImageColor3", "ink")
+	K.art(x, "disc", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), MID, C.ivory)
+	K.glyph(x, "x", 34, UDim2.fromScale(0.5, 0.5), MID, rgb(255, 86, 96))
+	K.press(x, Menus.Close)
+	-- the money is told where it is spent
+	local purse = new("Frame", { Name = "Purse", BackgroundTransparency = 1, Size = UDim2.fromOffset(320, 40), Position = u2(1, -74, 0.5, 2), AnchorPoint = Vector2.new(1, 0.5), Parent = head })
+	K.list(purse, Enum.FillDirection.Horizontal, 26, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
+	local function coin(id, order)
+		local p = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(122, 36), LayoutOrder = order, Parent = purse })
+		K.wear(K.cut(p, "pill", UDim2.fromScale(1, 1), nil, nil, nil, 0.18), "ImageColor3", "ink")
+		local pic = K.icon(p, id, UDim2.fromOffset(48, 48), u2(0, 6, 0.5, -1), MID)
+		return K.label(p, "", 20, u2(0, 30, 0, 0), u2(1, -46, 1, 0), nil, Enum.TextXAlignment.Right, 0), pic
+	end
+	local a, aPic = coin("Pearl", 1)
+	local b, bPic = coin("Coin", 2)
+	local had = {}
+	local function count(d)
+		if f.Visible then
+			for _, e in ipairs({ { "coins", b, bPic }, { "pearls", a, aPic } }) do
+				local now = d[e[1]] + (e[1] == "pearls" and d.pearlsPaid or 0)
+				if had[e[1]] ~= now then
+					e[2].Text = Format.num(now)
+					if had[e[1]] then
+						K.pop(e[3], 0.4, 0, 1.5)
+					end
+					had[e[1]] = now
+				end
+			end
+		end
+	end
+	State.On("Stats", count)
+	-- the head runs from one edge of the screen to the other, whatever the size of the page
+	local w
+	local function wide()
+		local s = root.AbsoluteSize / root:FindFirstChildOfClass("UIScale").Scale
+		local dx = -(w and w.shift or 0)
+		back.Size, back.Position = UDim2.fromOffset(s.X + 60, s.Y + 60), u2(0.5, dx, 0.5, 4)
+		head.Size, head.Position = UDim2.fromOffset(s.X - 44, 64), u2(0.5, dx, 0.5, 8 - s.Y / 2)
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(wide)
+	wide()
+	local body = new("Frame", { Name = "Body", BackgroundTransparency = 1, Size = u2(1, 0, 1, -76), Position = UDim2.fromOffset(0, 72), Parent = f })
+	-- how it comes in: under the strokes of the brush, then title, words and page one after the other
+	local turn = 0
+	local function bare(v)
+		back.Visible, body.Visible, head.Visible = v, v, v and not w.headless
+	end
+	local function come(was)
+		turn += 1
+		local mine, from = turn, Menus.from
+		Menus.from = nil
+		if not w.own then
+			sky.set(K.mood.name)
+		end
+		if w.come2 then
+			return w.come2(was, from)
+		end
+		K.sweep(false, w.own and { K.Moods[sky.name].pop, K.Moods[sky.name].main, K.Moods[sky.name].ink })
+		bare(false)
+		if was and was ~= w then -- the old page stays until the strokes have closed over it
+			was.frame.Visible = true
+		end
+		task.delay(K.COVER, function()
+			if was and was ~= w and Menus.current ~= was then
+				was.frame.Visible = false
+			end
+			if mine ~= turn then
+				return
+			end
+			bare(true)
+			sky.box.Size, sky.box.Position = UDim2.fromScale(1.24, 1.24), UDim2.fromScale(-0.12, -0.12)
+			K.tween(sky.box, 1.1, { Size = UDim2.fromScale(1, 1), Position = UDim2.new() }, Enum.EasingStyle.Quint)
+			K.enter(swash, -560, 0, 0.42, 0.02)
+			if from and from.Parent then
+				K.fly(from, headIcon)
+			else
+				K.pop(headIcon, 0.5, 0.1)
+			end
+			K.enter(t, -90, 0, 0.45, 0.12)
+			K.fade(t, 0.25, 0.12)
+			K.enter(purse, 0, -80, 0.5, 0.16, Enum.EasingStyle.Back)
+			x.Rotation = -200
+			TweenService:Create(x, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.16), { Rotation = 0 }):Play()
+			K.pop(x, 0.45, 0.16)
+			K.enter(body, 0, 70, 0.5, 0.04)
+			if w.guest then
+				visit(w, back)
+			end
+			for i, b in ipairs(w.words or {}) do
+				K.enter(b.word, -120, 0, 0.42, 0.1 + i * 0.05, Enum.EasingStyle.Back)
+				K.fade(b.word, 0.2, 0.1 + i * 0.05)
+			end
+			if w.deal then
+				w.deal()
+			end
+			if w.came then
+				w.came()
+			end
+		end)
+	end
+	RunService.RenderStepped:Connect(function(dt)
+		if f.Visible and back.Visible and not w.headless then
+			sky.step(os.clock(), dt)
+		end
+	end)
+	w = { guest = size.X.Scale == 0 and size.X.Offset < 780, come = come, wide = wide, dome = sky, swash = swash, bare = bare, shade = shade, low = low, name = name, frame = f, body = body, head = head, title = t, icon = headIcon, back = back, tint = tint, purse = purse, count = count, scale = new("UIScale", { Parent = f }) }
 	Menus.windows[name] = w
 	return w
 end
 
 function Menus.Scroll(parent, size, pos, pad)
-	local s = new("ScrollingFrame", { BackgroundTransparency = 1, Size = size, Position = pos or UDim2.new(), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = C.gold, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = parent })
+	local s = new("ScrollingFrame", { BackgroundTransparency = 1, Size = size, Position = pos or UDim2.new(), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = C.ivory, ScrollingDirection = Enum.ScrollingDirection.Y, Parent = parent })
 	K.pad(s, 6, 6, 14, 6)
 	return s
 end
 local Scroll = Menus.Scroll
 
 -- Buttons across the top of a window body that switch pages.
+-- The pages of a window: words down the left side, the open one painted over with a stroke of the brush
 function Menus.Tabs(w, names, colors, onPick, width)
 	local row = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 0, 44), Parent = w.body })
-	K.list(row, Enum.FillDirection.Horizontal, 10, Enum.HorizontalAlignment.Left)
-	local buttons = {}
+	local side = w.frame ~= nil
+	local list = side and new("Frame", { Name = "Tabs", BackgroundTransparency = 1, Size = u2(0, 200, 1, 0), Position = UDim2.fromOffset(-212, 26), Parent = w.body }) or row
+	K.list(list, side and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal, side and 8 or 10, Enum.HorizontalAlignment.Left)
+	if side then
+		local top = math.max(0, w.frame.Size.Y.Offset / 2 - 240) -- right under the head
+		w.body.Position, w.body.Size = UDim2.fromOffset(0, top), u2(1, 0, 1, -top - 4)
+		w.frame.Position = u2(0.5, 96, 0.5, -4)
+		w.shift = 96
+		w.wide()
+	end
+	local buttons, words = {}, {}
 	local function pick(i)
+		local was = w.tab
 		w.tab = i
 		for k, b in ipairs(buttons) do
 			b.set(names[k], k == i and colors[k] or C.grey)
 		end
+		for k, t in ipairs(words) do
+			local on = k == i
+			t.word.TextColor3, t.size.MaxTextSize = on and WHITE or rgb(236, 230, 252), on and 29 or 23
+			t.light.Visible = on
+			if on and was ~= i then
+				t.light.Size, t.light.ImageRectSize = UDim2.new(0, 0, 1, 14), Vector2.new(0, t.high)
+				K.tween(t.light, 0.32, { Size = u2(1, 40, 1, 14), ImageRectSize = Vector2.new(1024, t.high) }, Enum.EasingStyle.Quint)
+				K.pop(t.word, 0.36, 0, 0.72)
+			end
+		end
 		onPick(i)
+		if side and was and was ~= i then -- the page turns in from the side it lies on
+			for _, p in ipairs(w.body:GetChildren()) do
+				if p ~= list and p ~= row and p:IsA("GuiObject") and p.Visible then
+					K.enter(p, 0, was < i and 90 or -90, 0.45, 0, Enum.EasingStyle.Back)
+				end
+			end
+			if w.deal then
+				w.deal()
+			end
+		end
 	end
+	w.words = words
 	for i, n in ipairs(names) do
-		buttons[i] = K.button({ Parent = row, Size = UDim2.fromOffset(width or 150, 44), Color = C.grey, Text = n, TextSize = 21, LayoutOrder = i, OnClick = function()
-			pick(i)
-		end })
-		buttons[i].frame.Name = n
+		if side then
+			local b = new("TextButton", { Name = n, Text = "", BackgroundTransparency = 1, Size = UDim2.fromOffset(200, 50), LayoutOrder = i, Parent = list })
+			local light = K.wear(K.art(b, "line", u2(1, 40, 1, 14), u2(0, -30, 0.5, 0), Vector2.new(0, 0.5), nil, 0, 0), "ImageColor3", i % 2 == 1 and "main" or "pop")
+			light.Rotation = i % 2 == 0 and 2 or -2
+			local l = K.label(b, n, 29, u2(0, 6, 0, 0), u2(1, -10, 1, 0), nil, Enum.TextXAlignment.Left, 2)
+			l.TextScaled = true
+			words[i] = { word = l, light = light, high = light.ImageRectSize.Y, size = l:FindFirstChildOfClass("UITextSizeConstraint") or new("UITextSizeConstraint", { MaxTextSize = 23, Parent = l }) }
+			K.press(b, function()
+				pick(i)
+			end)
+		else
+			buttons[i] = K.button({ Parent = row, Size = UDim2.fromOffset(width or 150, 40), Color = C.grey, Text = n, TextSize = 21, LayoutOrder = i, OnClick = function()
+				pick(i)
+			end })
+			buttons[i].frame.Name = n
+		end
 	end
 	w.pick = pick
-	return row
+	return list
 end
-
+-- One stroke of a broad brush, for a line to stand on
+function Menus.Stroke(f)
+	K.wear(K.art(f, "row", u2(1, 24, 1, 6), u2(0.5, 4, 0.5, 0), MID, nil, 0.1, 0), "ImageColor3", "ink")
+end
 -- A row card with icon, two lines and a button.
 function Menus.Row(parent, order, icon, color)
-	local f = new("Frame", { BackgroundColor3 = color or C.row, Size = u2(1, 0, 0, 76), LayoutOrder = order, Parent = parent })
-	K.corner(f, 16)
-	K.stroke(f, C.ink, 3)
-	K.gradient(f, Color3.new(1, 1, 1), rgb(176, 182, 214))
+	local f = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 0, 80), LayoutOrder = order, Parent = parent })
+	Menus.Stroke(f)
 	local ic = K.icon(f, icon, UDim2.fromOffset(58, 58), u2(0, 10, 0.5, 0), Vector2.new(0, 0.5))
 	local a = K.label(f, "", 22, u2(0, 78, 0, 8), u2(1, -250, 0, 30), nil, Enum.TextXAlignment.Left, 2.5)
 	local b = K.label(f, "", 16, u2(0, 78, 0, 40), u2(1, -250, 0, 26), C.gold, Enum.TextXAlignment.Left, 2)
@@ -165,23 +363,159 @@ end
 
 -- Guardians ------------------------------------------------------------------------------------------------
 local function buildGuardians()
-	local w = Menus.Window("Guardians", "Guardians", "Guardians", rgb(62, 132, 236), UDim2.fromOffset(900, 560))
-	local grid = Scroll(w.body, u2(0.64, 0, 1, 0))
-	new("UIGridLayout", { CellSize = UDim2.fromOffset(123, 150), CellPadding = UDim2.fromOffset(9, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
-	local side = new("Frame", { BackgroundColor3 = C.deep, Size = u2(0.36, -14, 1, -4), Position = u2(0.64, 14, 0, 2), Parent = w.body })
-	K.corner(side, 18)
-	local sideStroke = K.stroke(side, C.gold, 3)
-	local vp = K.viewport(side, nil, u2(1, -20, 0, 184), u2(0, 10, 0, 8), nil, { side = 0.35 })
-	local name = K.label(side, "", 26, u2(0, 8, 0, 188), u2(1, -16, 0, 32), nil, nil, 3)
-	fit(name, 26)
-	local rar = K.label(side, "", 18, u2(0, 8, 0, 219), u2(1, -16, 0, 22), nil, nil, 2)
-	local mult = K.label(side, "", 24, u2(0, 8, 0, 241), u2(1, -16, 0, 28), C.gold, nil, 2.5)
-	local moves = K.label(side, "", 15, u2(0, 8, 0, 268), u2(1, -16, 0, 56), C.soft, nil, 1.5, K.Body)
-	fit(moves, 15)
-	local bond = K.bar(side, u2(1, -40, 0, 22), u2(0, 20, 0, 327), rgb(240, 110, 170), nil, 11)
-	local bondL = K.label(bond.back, "", 15, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
-	local main = K.button({ Parent = side, Size = u2(1, -32, 0, 54), Position = u2(0, 16, 1, -118), Color = C.green, Text = "" })
-	local second = K.button({ Parent = side, Size = u2(1, -32, 0, 46), Position = u2(0, 16, 1, -58), Color = C.orange, Text = "Awaken", TextSize = 22 })
+	local w = Menus.Window("Guardians", "Guardians", "Guardians", rgb(62, 132, 236), UDim2.fromOffset(1130, 610))
+	w.own = true -- its sky is that of the guardian, not that of the island
+	w.tint.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.3, 0.62), NumberSequenceKeypoint.new(0.62, 0.86), NumberSequenceKeypoint.new(1, 0.3) })
+	w.tint.Rotation = 0
+	-- the faces, down the left edge
+	local grid = new("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 540), Position = u2(0, -106, 0, 6), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 0, Parent = w.body })
+	K.list(grid, Enum.FillDirection.Vertical, 8, Enum.HorizontalAlignment.Left)
+	-- what else belongs to a guardian
+	w.words = {}
+	new("Folder", { Name = "Tabs", Parent = w.body })
+	local strokes = {}
+	for i, t in ipairs({ { "Attributes", nil, "Guardians" }, { "Awaken", "Awaken", "Awaken" }, { "Techniques", "Techniques", "Techniques" }, { "Weapon", "Forge", "Sword" }, { "Beasts", "Beasts", "Beasts" } }) do
+		local b = new("TextButton", { Name = t[1], Text = "", BackgroundTransparency = 1, Size = UDim2.fromOffset(216, 54), Position = UDim2.fromOffset(20, 40 + (i - 1) * 64), Parent = w.body })
+		if i == 1 then
+			strokes[1] = K.art(b, "line", u2(1, 40, 1, 18), u2(0, -22, 0.5, 0), Vector2.new(0, 0.5), nil, 0, 0)
+			strokes[1].Rotation = -2
+		end
+		local pic = K.icon(b, t[3], UDim2.fromOffset(i == 1 and 54 or 44, i == 1 and 54 or 44), u2(0, 20, 0.5, 0), MID)
+		pic.Rotation = i % 2 == 0 and 5 or -6
+		local word = K.label(b, t[1], i == 1 and 28 or 23, u2(0, 52, 0, 0), u2(1, -50, 1, 0), i == 1 and WHITE or rgb(236, 230, 252), Enum.TextXAlignment.Left, 2)
+		w.words[i] = { word = word, pic = pic }
+		if t[2] then
+			K.press(b, function()
+				Menus.from = pic
+				Menus.Open(t[2])
+			end)
+		end
+	end
+	-- it stands in a ring drawn with one turn of the brush
+	local flood = new("Frame", { Name = "Flood", BackgroundColor3 = WHITE, Size = UDim2.new(), Position = u2(0.5, -20, 0.5, 0), AnchorPoint = MID, ZIndex = -4, Visible = false, Parent = w.frame })
+	K.round(flood)
+	local ring = K.art(w.body, "ring", UDim2.fromOffset(600, 600), u2(0.5, -20, 0.5, -20), MID, WHITE, 0.08, 0)
+	local halo = K.art(w.body, "glow", UDim2.fromOffset(900, 900), u2(0.5, -20, 0.5, -20), MID, WHITE, 0.35, 0)
+	local spill = K.art(w.body, "splash", UDim2.fromOffset(300, 300), u2(0.5, -20, 0.5, -10), MID, WHITE, 1, 0)
+	local vp = K.viewport(w.body, nil, UDim2.fromOffset(760, 700), u2(0.5, -20, 0, -86), Vector2.new(0.5, 0), { side = 0.35, zoom = 1.02 })
+	local side = new("Frame", { BackgroundTransparency = 1, Size = u2(0, 340, 1, 0), Position = u2(1, -330, 0, 0), Parent = w.body })
+	local under = K.art(side, "band", UDim2.fromOffset(430, 84), u2(0, -34, 0, 34), Vector2.new(0, 0.5), nil, 0, 0)
+	under.Rotation = -2
+	local name = K.label(side, "", 36, u2(0, 0, 0, 10), u2(1, 0, 0, 46), nil, Enum.TextXAlignment.Left, 2)
+	fit(name, 36)
+	local starsF = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 0, 34), Position = u2(0, 0, 0, 74), Parent = side })
+	local gems = {}
+	for i = 1, 8 do
+		gems[i] = K.icon(starsF, "Star", UDim2.fromOffset(38, 38), UDim2.fromOffset(14 + (i - 1) * 32, 17), MID)
+		gems[i].Rotation = i * 23 % 30 - 15
+	end
+	local rar = K.label(side, "", 19, u2(0, 0, 0, 108), u2(1, 0, 0, 24), nil, Enum.TextXAlignment.Left, 2)
+	local lines = {}
+	for i, t in ipairs({ { "Chi power", "Chi" }, { "Awaken", "Awaken" }, { "Ultimate", "Summon" } }) do
+		local l = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 0, 42), Position = u2(0, 0, 0, 138 + (i - 1) * 46), Parent = side })
+		K.art(l, "row", u2(1, 34, 1, 4), u2(0, -14, 0.5, 0), Vector2.new(0, 0.5), C.ink, 0.12, 0).Rotation = i % 2 == 0 and 0.6 or -0.6
+		K.icon(l, t[2], UDim2.fromOffset(42, 42), u2(0, 12, 0.5, -1), MID).Rotation = -6
+		K.label(l, t[1], 19, u2(0, 40, 0, 0), u2(0.5, 0, 1, 0), C.soft, Enum.TextXAlignment.Left, 0)
+		lines[i] = K.label(l, "", 20, u2(0.3, 0, 0, 0), u2(0.7, -8, 1, 0), WHITE, Enum.TextXAlignment.Right, 0)
+		lines[i].TextWrapped = false
+	end
+	local mult = new("TextLabel", { Visible = false, Parent = side })
+	local moves = K.label(side, "", 18, u2(0, 0, 0, 282), u2(1, 0, 0, 50), rgb(214, 255, 150), Enum.TextXAlignment.Left, 2)
+	moves.TextYAlignment = Enum.TextYAlignment.Top
+	fit(moves, 18)
+	local bond = K.bar(side, u2(1, 0, 0, 16), u2(0, 0, 0, 362), rgb(255, 112, 160), nil, 8)
+	local bondL = K.label(side, "", 18, u2(0, 0, 0, 336), u2(1, 0, 0, 24), WHITE, Enum.TextXAlignment.Left, 2)
+	local main = K.button({ Parent = side, Size = u2(1, 0, 0, 58), Position = u2(0, 0, 1, -140), Color = C.orange, Text = "" })
+	local second = K.button({ Parent = side, Size = u2(1, 0, 0, 58), Position = u2(0, 0, 1, -74), Color = C.gold, Text = "Awaken", TextSize = 25, Icon = "Awaken" })
+	local shownId, turned, power = nil, 0, 0
+	RunService.RenderStepped:Connect(function(dt)
+		if not w.frame.Visible then
+			return
+		end
+		local now = os.clock()
+		local k = math.clamp((now - turned) / 0.9, 0, 1)
+		vp.spin(-2.4 * (1 - k) ^ 3 + math.sin(now * 0.7) * 0.14)
+		vp.frame.Position = u2(0.5, -20, 0, -86 + math.sin(now * 1.5) * 5)
+		ring.Rotation = now * 9 % 360 - 300 * (1 - k) ^ 4
+		halo.ImageTransparency = 0.42 + math.sin(now * 1.9) * 0.08
+		-- its strength is counted up
+		if power > 0 then
+			local e = 1 - (1 - math.clamp((now - turned - 0.15) / 0.7, 0, 1)) ^ 3
+			lines[1].Text = "x" .. Format.num(e >= 1 and power or math.floor(power * e * 10) / 10)
+		end
+	end)
+	-- another one steps forward: its colour floods the screen from where it stands, the ring is drawn anew, ink flies
+	local function step(def, first)
+		local m = K.Moods[K.skyFor(def.c2)]
+		turned = os.clock()
+		if first then
+			w.dome.set(m.name)
+		else
+			flood.BackgroundColor3, flood.BackgroundTransparency, flood.Size, flood.Visible = m.main, 0, UDim2.new(), true
+			K.tween(flood, 0.3, { Size = UDim2.fromOffset(1700, 1700) }, Enum.EasingStyle.Quad)
+			local mine = turned
+			task.delay(0.26, function()
+				w.dome.set(m.name)
+				if mine == turned then
+					K.tween(flood, 0.35, { BackgroundTransparency = 1 }).Completed:Connect(function()
+						flood.Visible = flood.BackgroundTransparency < 1
+					end)
+				end
+			end)
+		end
+		ring.ImageColor3, halo.ImageColor3, spill.ImageColor3 = m.glow, m.glow, m.pop
+		w.swash.ImageColor3, under.ImageColor3, strokes[1].ImageColor3, w.shade.BackgroundColor3 = m.main, m.main, m.pop, m.ink
+		ring.Size = UDim2.fromOffset(260, 260)
+		TweenService:Create(ring, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.08), { Size = UDim2.fromOffset(600, 600) }):Play()
+		spill.ImageTransparency, spill.Size, spill.Rotation = 0, UDim2.fromOffset(240, 240), turned * 90 % 360
+		K.tween(spill, 0.7, { Size = UDim2.fromOffset(980, 980) }, Enum.EasingStyle.Quint)
+		TweenService:Create(spill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.3), { ImageTransparency = 1 }):Play()
+		K.pop(vp.frame, 0.55, 0.05, 0.55)
+		K.enter(under, -480, 0, 0.42, 0.06)
+		K.enter(name, 120, 0, 0.45, 0.12)
+		K.fade(name, 0.25, 0.12)
+		for i, g in ipairs(gems) do
+			if g.Visible then
+				K.pop(g, 0.42, 0.2 + i * 0.07, 2.6)
+				K.fade(g, 0.12, 0.2 + i * 0.07)
+			end
+		end
+		for i, l in ipairs(lines) do
+			K.enter(l.Parent, 420, 0, 0.46, 0.1 + i * 0.06, Enum.EasingStyle.Back)
+		end
+		K.enter(rar, 160, 0, 0.42, 0.14)
+		K.enter(moves, 160, 0, 0.42, 0.34)
+		K.enter(main.frame, 420, 0, 0.5, 0.26, Enum.EasingStyle.Back)
+		K.enter(second.frame, 420, 0, 0.5, 0.33, Enum.EasingStyle.Back)
+		K.shine(second.frame, 0.95)
+	end
+	w.came = function()
+		if w.def then
+			for _, b in ipairs(grid:GetChildren()) do -- the one in hand is on the screen
+				if b:IsA("TextButton") and b.LayoutOrder == w.def.index then
+					grid.CanvasPosition = Vector2.new(0, math.max(0, b.AbsolutePosition.Y - grid.AbsolutePosition.Y + grid.CanvasPosition.Y - grid.AbsoluteSize.Y / 2))
+				end
+			end
+			step(w.def, true)
+		end
+	end
+	local function dress(def, r, d)
+		rar.TextColor3 = r.color:Lerp(WHITE, 0.45)
+		lines[3].Parent:FindFirstChildOfClass("TextLabel").Text = ""
+		moves.Text = string.gsub(moves.Text, "^R[^\n]*\n", "")
+		for i, g in ipairs(gems) do
+			g.Visible = i <= math.min(r.order, 7)
+		end
+		power = Formulas.guardianMult(d, def.id)
+		lines[2].Text = "+" .. Formulas.awakenLevel(d, def.id)
+		lines[3].Text = Config.UltOf(def.id, Formulas.form(d, def.id)).name
+		w.def = def
+		if shownId ~= def.id then
+			local first = shownId == nil or not w.back.Visible
+			shownId = def.id
+			step(def, first)
+		end
+	end
 	local cards = {}
 	local picked
 	local function show(d)
@@ -199,7 +533,7 @@ local function buildGuardians()
 		name.Text = def.name
 		rar.Text = def.rarity
 		rar.TextColor3 = r.color
-		sideStroke.Color = r.color
+		dress(def, r, d)
 		local lvl = Formulas.awakenLevel(d, def.id)
 		local stars = Formulas.stars(d, def.id)
 		mult.Text = "x" .. Format.num(Formulas.guardianMult(d, def.id)) .. " Chi" .. (lvl > 0 and ("   +" .. lvl) or "") .. (stars > 0 and "   Star " .. stars or "")
@@ -211,7 +545,7 @@ local function buildGuardians()
 		elseif not owned and (def.souls or 0) > 0 then
 			road = "\nIsland " .. def.needBest .. (def.index >= Config.Trial.from and "  +  its trial" or "") .. "  +  " .. d.souls .. " / " .. def.souls .. " Souls"
 		end
-		moves.Text = "R  " .. Config.UltOf(def.id, stage).name .. "\n" .. def.passive.text .. road
+		moves.Text = def.passive.text .. road
 		if kept then
 			moves.Text = "It follows only those its master chooses.\nIt is in no banner and in no shop. It can only be given."
 		elseif def.own then
@@ -293,16 +627,28 @@ local function buildGuardians()
 	end)
 	for i, def in ipairs(Config.Guardians) do
 		local r = Config.Rarities[def.rarity]
-		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = r.dark, LayoutOrder = i, Parent = grid })
-		K.corner(b, 16)
-		local st = K.stroke(b, r.color, 3)
-		K.gradient(b, Color3.new(1, 1, 1), rgb(140, 140, 170))
-		local v = K.viewport(b, Assets.Guardians:FindFirstChild(def.looks and def.looks[#def.looks].look or def.id), UDim2.fromOffset(118, 92), u2(0.5, 0, 0, 4), Vector2.new(0.5, 0), { side = 0.35, zoom = 1.02 })
-		local nameL = K.label(b, def.name, 15, u2(0, 4, 0, 92), u2(1, -8, 0, 34), nil, nil, 2)
-		fit(nameL, 15)
-		local m = K.label(b, "x" .. Format.num(def.mult), 17, u2(0, 6, 1, -26), u2(1, -12, 0, 22), C.gold, nil, 2)
-		local lock = K.icon(b, "Lock", UDim2.fromOffset(38, 38), u2(0.5, 0, 0, 46), Vector2.new(0.5, 0.5))
-		local eq = K.label(b, "EQUIPPED", 14, u2(0, 0, 0, 4), u2(1, 0, 0, 18), C.cyan, nil, 2)
+		-- a face in a cut-out round; behind the chosen one a stroke of the brush reaches in from the edge
+		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(118, 76), LayoutOrder = i, Parent = grid })
+		local tag = K.art(b, "line", UDim2.fromOffset(170, 84), u2(0, -50, 0.5, 0), Vector2.new(0, 0.5), C.gold, 0, 0)
+		tag.Visible = false
+		K.art(b, "disc", UDim2.fromOffset(71, 72), u2(0, 11, 0.5, 2), Vector2.new(0, 0.5), C.ink)
+		local disc = K.art(b, "disc", UDim2.fromOffset(66, 66), u2(0, 13, 0.5, 0), Vector2.new(0, 0.5))
+		local inner = new("Frame", { BackgroundColor3 = WHITE, ClipsDescendants = true, Size = UDim2.fromScale(0.86, 0.86), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = MID, Parent = disc })
+		K.round(inner)
+		local h, s, v = r.color:ToHSV()
+		new("UIGradient", { Color = ColorSequence.new(Color3.fromHSV(h, s * 0.55, math.min(1, v * 1.15)), Color3.fromHSV((h + 0.03) % 1, math.min(1, s * 1.1), v * 0.7)), Rotation = 70, Parent = inner })
+		local st = tag
+		local v = K.viewport(inner, Assets.Guardians:FindFirstChild(def.looks and def.looks[#def.looks].look or def.id), UDim2.fromOffset(112, 112), u2(0.5, 0, 0, 1), Vector2.new(0.5, 0), { side = 0.35, zoom = 1.02 })
+		K.round(v.frame)
+		local m, nameL, lock = K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.icon(b, "Lock", UDim2.fromOffset(28, 28), u2(0, 88, 1, 0), Vector2.new(1, 1))
+		m.Visible, nameL.Visible = false, false
+		local eq = K.icon(b, "Check", UDim2.fromOffset(30, 30), u2(0, 90, 0, 0), Vector2.new(1, 0))
+		tag:GetPropertyChangedSignal("Visible"):Connect(function()
+			if tag.Visible then
+				K.enter(tag, -170, 0, 0.36)
+				K.pop(disc, 0.42, 0, 0.6)
+			end
+		end)
 		K.press(b, function()
 			picked = i
 			w.refresh(State.data)
@@ -319,21 +665,12 @@ local function buildGuardians()
 			c.v.frame.ImageColor3 = def.own and not owned and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
 			c.name.Text = def.own and not owned and "???" or def.name
 			c.eq.Visible = d.guardian == def.id
-			c.eq.Text = owned and "EQUIPPED" or "ON TRIAL"
-			c.st.Thickness = i == picked and 5 or 3
-			c.st.Color = i == picked and Color3.new(1, 1, 1) or c.color
+			c.st.Visible = i == picked
 			local lvl = Formulas.awakenLevel(d, def.id)
 			c.m.Text = owned and ("x" .. Format.num(Formulas.guardianMult(d, def.id)) .. (lvl > 0 and "  +" .. lvl or "")) or (def.own and "A gift only" or def.gate and "Spirit Gate" or def.relics and def.relics .. " Relics" or Format.num(def.cost) .. " Coins")
 		end
 		show(d)
 	end
-	local angle = 0
-	RunService.RenderStepped:Connect(function(dt)
-		if w.frame.Visible then
-			angle += dt * 0.9
-			vp.spin(angle)
-		end
-	end)
 end
 
 -- Awaken ---------------------------------------------------------------------------------------------------
@@ -345,13 +682,12 @@ local function buildAwaken()
 		pages[2].Visible = i == 2
 	end)
 	-- guardian page
-	local p1 = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 1, -54), Position = u2(0, 0, 0, 54), Parent = w.body })
+	local p1 = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = w.body })
 	pages[1] = p1
 	local list = Scroll(p1, u2(0, 208, 1, 0))
 	K.list(list, nil, 8)
 	local side = new("Frame", { BackgroundColor3 = C.deep, Size = u2(1, -222, 1, -4), Position = u2(0, 222, 0, 2), Parent = p1 })
-	K.corner(side, 18)
-	local ss = K.stroke(side, C.orange, 3)
+	local ss = K.paper(side, nil, C.orange)
 	local view = FormView.New(side, { Size = u2(0.5, -10, 0, 240), Position = u2(0, 6, 0, 4) }, { shown = function()
 		return w.frame.Visible and pages[1].Visible
 	end })
@@ -383,8 +719,7 @@ local function buildAwaken()
 	local chips = {}
 	for i = 1, 5 do
 		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = C.deep, Size = u2(0.2, -8, 0, 78), Position = u2((i - 1) * 0.2, 4, 0, 292), Parent = side })
-		K.corner(b, 12)
-		local st = K.stroke(b, C.grey, 2.5)
+		local st = K.paper(b, C.deep, C.grey)
 		local n = K.label(b, "", 20, u2(0, 0, 0, 5), u2(1, 0, 0, 22), nil, nil, 2)
 		local l = K.label(b, "", 14, u2(0, 2, 0, 28), u2(1, -4, 0, 46), nil, nil, 1.5)
 		l.TextWrapped = true
@@ -405,7 +740,7 @@ local function buildAwaken()
 		State.Request("Awaken", picked)
 	end)
 	-- hero page
-	local p2 = Scroll(w.body, u2(1, 0, 1, -54), u2(0, 0, 0, 54))
+	local p2 = Scroll(w.body, UDim2.fromScale(1, 1))
 	K.list(p2, nil, 10)
 	pages[2] = p2
 	local ups = {}
@@ -439,8 +774,7 @@ local function buildAwaken()
 			if owned and not r then
 				local rar = Config.Rarities[def.rarity]
 				local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = rar.dark, Size = u2(1, 0, 0, 58), LayoutOrder = -i, Parent = list })
-				K.corner(b, 14)
-				local st = K.stroke(b, rar.color, 2.5)
+				local st = K.paper(b, rar.dark, rar.color)
 				K.viewport(b, Assets.Guardians:FindFirstChild(def.id), UDim2.fromOffset(54, 54), u2(0, 2, 0.5, 0), Vector2.new(0, 0.5), { side = 0.35 })
 				local l = K.label(b, "", 16, u2(0, 58, 0, 0), u2(1, -64, 1, 0), nil, Enum.TextXAlignment.Left, 2)
 				K.press(b, function()
@@ -490,9 +824,8 @@ local function buildAwaken()
 		for i, c in ipairs(chips) do
 			local has = i <= now
 			local def = Config.Form(picked, i)
-			c.b.BackgroundColor3 = has and def.c2:Lerp(C.deep, 0.55) or C.deep:Lerp(Color3.new(0, 0, 0), 0.25)
+			c.st.Face = has and def.c2:Lerp(C.deep, 0.3) or C.deep
 			c.st.Color = i == shown and Color3.new(1, 1, 1) or has and def.c1 or C.grey
-			c.st.Thickness = i == shown and 4 or 2.5
 			c.n.Text = has and (i == worn and i .. "  ON" or tostring(i)) or "+" .. Config.Awaken.stages[i].from
 			c.n.TextColor3 = has and def.c1 or C.gold
 			c.l.Text = Moves.Form(picked, i)
@@ -597,8 +930,7 @@ local function buildRealms()
 	local w = Menus.Window("Realms", "Realms", "Realms", rgb(88, 176, 72), UDim2.fromOffset(640, 606))
 	-- World Tier: which strength the islands have
 	local top = new("Frame", { BackgroundColor3 = C.deep, Size = u2(1, 0, 0, 82), Parent = w.body })
-	K.corner(top, 16)
-	K.stroke(top, C.ink, 3)
+	K.paper(top)
 	local tierL = K.label(top, "", 26, u2(0, 70, 0, 6), u2(1, -140, 0, 34), rgb(130, 255, 196), nil, 3)
 	local tierS = K.label(top, "", 16, u2(0, 66, 0, 40), u2(1, -132, 0, 38), C.soft, nil, 1.5)
 	local function step(by, x, anchor, text)

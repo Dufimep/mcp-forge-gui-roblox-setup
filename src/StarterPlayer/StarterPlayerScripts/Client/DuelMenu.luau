@@ -50,8 +50,7 @@ local function buildWindow()
 	K.duelIcon(w.head, 54, u2(0, 16, 0.5, 0), Vector2.new(0, 0.5))
 	-- your rank
 	local card = new("Frame", { BackgroundColor3 = C.deep, BackgroundTransparency = 0.1, Size = u2(1, 0, 0, 84), Parent = w.body })
-	K.corner(card, 16)
-	K.stroke(card, C.ink, 3)
+	K.paper(card)
 	local badge = K.emblem(card, { "star", "rays" }, C.gold, C.orange, 60, u2(0, 12, 0.5, 0), Vector2.new(0, 0.5))
 	K.stroke(badge.frame, C.ink, 3)
 	local rankL = K.label(card, "", 26, u2(0, 86, 0, 6), u2(0.5, -86, 0, 32), nil, LEFT, 3)
@@ -60,11 +59,11 @@ local function buildWindow()
 	local barL = K.label(bar.back, "", 15, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
 	local pages = {}
 	local function page()
-		local p = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 1, -146), Position = u2(0, 0, 0, 146), Visible = false, Parent = w.body })
+		local p = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 1, -98), Position = u2(0, 0, 0, 98), Visible = false, Parent = w.body })
 		table.insert(pages, p)
 		return p
 	end
-	local tabs = Menus.Tabs(w, { "Rivals", "Echo Ladder", "Watch" }, { rgb(66, 140, 236), rgb(150, 100, 236), rgb(46, 172, 130) }, function(i)
+	Menus.Tabs(w, { "Rivals", "Echo Ladder", "Watch" }, { rgb(66, 140, 236), rgb(150, 100, 236), rgb(46, 172, 130) }, function(i)
 		for k, p in ipairs(pages) do
 			p.Visible = k == i
 		end
@@ -72,14 +71,11 @@ local function buildWindow()
 			w.refresh(State.data)
 		end
 	end, 200)
-	tabs.Position = u2(0, 0, 0, 94)
 
 	-- Rivals: anyone waiting, or somebody you name
 	local p1 = page()
 	local quick = new("Frame", { BackgroundColor3 = rgb(58, 74, 150), Size = u2(1, 0, 0, 72), Parent = p1 })
-	K.corner(quick, 16)
-	K.stroke(quick, C.ink, 3)
-	K.gradient(quick, Color3.new(1, 1, 1), rgb(176, 182, 214))
+	K.paper(quick, rgb(48, 96, 214))
 	K.duelIcon(quick, 50, u2(0, 12, 0.5, 0), Vector2.new(0, 0.5))
 	K.label(quick, "Quick Match", 25, u2(0, 78, 0, 8), u2(1, -270, 0, 30), nil, LEFT, 3)
 	local quickL = K.label(quick, "", 16, u2(0, 78, 0, 40), u2(1, -270, 0, 24), C.gold, LEFT, 2)

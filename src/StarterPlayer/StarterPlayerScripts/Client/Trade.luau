@@ -99,8 +99,7 @@ local function build()
 
 	-- what is being looked at, and how many of it go
 	local info = new("Frame", { Name = "Look", BackgroundColor3 = C.deep, BackgroundTransparency = 0.25, Size = u2(1, 0, 0, 142), Position = u2(0, 0, 1, -142), Parent = left })
-	K.corner(info, 14)
-	local rim = K.stroke(info, C.line, 2)
+	local rim = K.paper(info, nil, C.line)
 	local pic = K.icon(info, "Gifts", UDim2.fromOffset(78, 78), UDim2.fromOffset(10, 8))
 	local name = K.label(info, "", 21, u2(0, 100, 0, 6), u2(1, -108, 0, 26), nil, LEFT, 2)
 	name.TextWrapped, name.TextTruncate = false, Enum.TextTruncate.AtEnd
@@ -136,8 +135,7 @@ local function build()
 	local right = new("Frame", { Name = "Deal", BackgroundTransparency = 1, Size = u2(1, -460, 1, 0), Position = u2(0, 460, 0, 0), Parent = body })
 	local function side(id, y)
 		local f = new("Frame", { Name = id, BackgroundColor3 = C.deep, BackgroundTransparency = 0.25, Size = u2(1, 0, 0, 211), Position = u2(0, 0, 0, y), Parent = right })
-		K.corner(f, 14)
-		local s = { stroke = K.stroke(f, C.line, 2), cells = {} }
+		local s = { stroke = K.paper(f, nil, C.line), cells = {} }
 		s.head = K.label(f, "", 19, u2(0, 14, 0, 4), u2(1, -150, 0, 26), nil, LEFT, 2)
 		s.head.TextWrapped, s.head.TextTruncate = false, Enum.TextTruncate.AtEnd
 		s.state = K.label(f, "", 17, u2(1, -146, 0, 4), UDim2.fromOffset(132, 26), C.green, RIGHT, 2)

@@ -17,6 +17,7 @@ local Sound = require(script.Parent.Sound)
 local Alive = require(script.Parent.Alive)
 local Cloth = require(script.Parent.Cloth)
 local Air = require(script.Parent.Air)
+local Scenery = require(script.Parent.Scenery)
 local Rig = require(script.Parent.Rig)
 local Cosmetics = require(script.Parent.Cosmetics)
 local K = require(script.Parent.UIKit)
@@ -293,6 +294,13 @@ for _, l in LOOKS do
 	local need = math.clamp((2.1 - l.bright) / 1.1, 0, 1)
 	l.bright += 0.55 * need
 	l.amb = l.amb:Lerp(Color3.new(1, 1, 1), 0.24 * need)
+	-- warm where the sun falls, cool and full of colour where it does not
+	local h, s, v = l.amb:ToHSV()
+	l.amb = Color3.fromHSV(h, math.min(1, s * 1.6 + 0.04), v * 0.72)
+	l.top = Color3.new(math.min(1, l.top.R * 1.5 + 0.05), math.min(1, l.top.G * 1.35 + 0.02), l.top.B)
+	l.bright *= 0.84 -- it used to bleach every pale floor
+	l.sat += 0.12
+	l.con += 0.03
 end
 local ambient, ambientPart
 local currentLook, currentAct, hung
@@ -308,6 +316,7 @@ local function setLook(name, stage)
 	currentLook, currentAct = name, act
 	local l, by = LOOKS[name], ACTS[act]
 	local info = TweenInfo.new(fresh and 1.6 or 4, Enum.EasingStyle.Sine)
+	Scenery.Set({ id = name, clock = l.clock, air = l.air }, stage)
 	-- ultimates dim the light and sky and come back to this
 	State.look = {
 		name = name, Brightness = l.bright * by.sun, OutdoorAmbient = l.amb:Lerp(Color3.new(), 1 - by.amb), bloom = { Intensity = l.bloom[1] + by.bloom, Threshold = l.bloom[2] },
@@ -563,6 +572,7 @@ function World.Start()
 			return
 		end
 		acc = 0
+		Scenery.Step(now)
 		if State.data then
 			for _, pad in ipairs(pads) do
 				local d = pos - pad.pos

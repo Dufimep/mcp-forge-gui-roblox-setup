@@ -60,9 +60,7 @@ end
 -- Season page -------------------------------------------------------------------------------------------------------
 local function buildSeason(page)
 	local top = new("Frame", { BackgroundColor3 = C.row, Size = u2(1, 0, 0, 92), Parent = page })
-	K.corner(top, 16)
-	local ts = K.stroke(top, C.ink, 3)
-	K.gradient(top, WHITE, rgb(150, 152, 190))
+	local ts = K.paper(top, nil, C.ink)
 	local em = K.emblem(top, { "crescent", "rays" }, WHITE, C.navy, 74, u2(0, 10, 0.5, 0), Vector2.new(0, 0.5))
 	local name = K.label(top, "", 24, u2(0, 96, 0, 6), u2(1, -330, 0, 30), nil, LEFT, 3)
 	local ends = K.label(top, "", 16, u2(1, -226, 0, 8), UDim2.fromOffset(212, 24), C.soft, Enum.TextXAlignment.Right, 2)
@@ -73,8 +71,7 @@ local function buildSeason(page)
 	end })
 	-- Rank
 	local rank = new("Frame", { BackgroundColor3 = C.deep, Size = u2(1, 0, 0, 44), Position = u2(0, 0, 0, 100), Parent = page })
-	K.corner(rank, 14)
-	K.stroke(rank, C.ink, 3)
+	K.paper(rank)
 	local rl = K.label(rank, "", 20, u2(0, 14, 0, 0), u2(0, 250, 1, 0), C.gold, LEFT, 2.5)
 	local rb = K.bar(rank, u2(1, -540, 0, 24), u2(0, 270, 0.5, 0), C.gold, Vector2.new(0, 0.5), 12)
 	local rbL = K.label(rb.back, "", 15, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
@@ -87,8 +84,7 @@ local function buildSeason(page)
 		local r = Live.Reward(i)
 		local big = i % 10 == 0
 		local f = new("Frame", { BackgroundColor3 = big and rgb(92, 62, 30) or C.row, LayoutOrder = i, Parent = s })
-		K.corner(f, 14)
-		local st = K.stroke(f, C.ink, 3)
+		local st = K.paper(f, big and rgb(214, 132, 44) or C.row, C.ink)
 		local icon, tint = art(r)
 		local ic = K.icon(f, icon, UDim2.fromOffset(46, 46), u2(0.5, 0, 0, 20), Vector2.new(0.5, 0))
 		ic.ImageColor3 = tint
@@ -120,7 +116,7 @@ local function buildSeason(page)
 			local got, ready = i <= mine.got, i > mine.got and i <= tier
 			c.ok.Visible = got
 			c.st.Color = ready and C.gold or i == tier + 1 and WHITE or C.ink
-			c.f.BackgroundTransparency = got and 0.55 or 0
+			c.st.Clear = got and 0.55 or 0
 			c.ic.ImageTransparency = got and 0.55 or i <= tier + 1 and 0 or 0.25
 			c.n.TextColor3 = ready and C.green or c.big and C.gold or C.soft
 		end
@@ -136,9 +132,7 @@ local WAYS = { { "Enemy", "kills" }, { "Elite", "elites" }, { "Island cleared", 
 local function buildWeek(page)
 	local function card(y, h, px)
 		local f = new("Frame", { BackgroundColor3 = C.row, Size = u2(1, 0, 0, h), Position = u2(0, 0, 0, y), Parent = page })
-		K.corner(f, 18)
-		local st = K.stroke(f, C.ink, 4)
-		K.gradient(f, WHITE, rgb(150, 152, 190))
+		local st = K.paper(f, nil, C.ink)
 		local em = K.emblem(f, { "star" }, WHITE, C.navy, px, u2(0, 16, 0.5, 0), Vector2.new(0, 0.5))
 		return f, st, em
 	end
@@ -179,16 +173,18 @@ local function buildNews(page)
 	local s = Menus.Scroll(page, UDim2.fromScale(1, 1))
 	K.list(s, nil, 12)
 	for i, n in ipairs(Live.Updates.News) do
-		local f = new("Frame", { BackgroundColor3 = C.row, Size = u2(1, 0, 0, 58 + 30 * #n.notes), LayoutOrder = i, Parent = s })
-		K.corner(f, 16)
-		K.stroke(f, i == 1 and (n.c or C.gold) or C.ink, 3)
+		local f = new("Frame", { BackgroundColor3 = C.row, LayoutOrder = i, Parent = s })
+		local y = 48
+		K.paper(f, nil, i == 1 and (n.c or C.gold))
 		K.label(f, "UPDATE " .. n.version .. "   " .. n.title, 25, u2(0, 18, 0, 8), u2(1, -36, 0, 34), n.c or C.gold, LEFT, 3)
-		for k, note in ipairs(n.notes) do
-			local y = 48 + (k - 1) * 30
+		for _, note in ipairs(n.notes) do
+			local h = #note > 76 and 46 or 26 -- shortcut: two lines at most, measure when a note gets longer than 150 letters
 			local dot = K.icon(f, V.star, UDim2.fromOffset(18, 18), u2(0, 20, 0, y + 5))
 			dot.ImageColor3 = n.c or C.gold
-			K.label(f, note, 18, u2(0, 46, 0, y), u2(1, -64, 0, 28), C.ivory, LEFT, 1.5)
+			K.label(f, note, 18, u2(0, 46, 0, y), u2(1, -64, 0, h), C.ivory, LEFT, 1.5)
+			y += h + 6
 		end
+		f.Size = u2(1, 0, 0, y + 8)
 	end
 	return function(d)
 		if d.seen ~= Live.Updates.Version and not Menus5.told then
@@ -245,7 +241,7 @@ function Menus5.Start()
 	w = Menus.Window("Season", "Season", "Star", rgb(120, 84, 226), UDim2.fromOffset(880, 590))
 	local pages, refresh = {}, {}
 	for i = 1, 3 do
-		pages[i] = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 1, -54), Position = u2(0, 0, 0, 54), Visible = false, Parent = w.body })
+		pages[i] = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = w.body })
 	end
 	refresh[1], refresh[2], refresh[3] = buildSeason(pages[1]), buildWeek(pages[2]), buildNews(pages[3])
 	function w.refresh(d)

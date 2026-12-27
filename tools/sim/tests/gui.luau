@@ -4,16 +4,16 @@ local Menus = require(root.Client.Menus)
 local dump = Host.load("dump")
 local function snap(name)
 	local g = {} for _, s in ipairs(me.PlayerGui:GetChildren()) do if s:IsA("ScreenGui") and s.Name ~= "TouchGui" then local d = dump(s) if d then table.insert(g, d) end end end
-	Host.write(OUT .. "/" .. name .. ".json", { w = Host.VP.X, h = Host.VP.Y, touch = touch, guis = g })
+	Host.write(OUT .. "/" .. name .. ".json", { w = Host.VP.X, h = Host.VP.Y, touch = touch and not Menus.current, guis = g })
 end
 adm("chi", "1000000") dbg("coins", 250000) dbg("relics", 900) dbg("rebirths", 6) dbg("best", 8) Sim.run(1.2) adm("techs") adm("tryBeast", "fox") Sim.run(1.5) req("EquipTech", "Q", "flame_dragon") req("EquipTech", "T", "heaven_bolt") req("EquipTech", "E", "spiral_core") Sim.run(2) me.Character:PivotTo(CFrame.new(0, 4, 30)) Sim.run(4)
 for i = 4, #SimArgs do
 	local n = SimArgs[i]
 	if n == "hud" then snap("hud")
 	elseif n == "slim" then -- the lobby, a fight, two windows
-		me:SetAttribute("Admin", nil) me:SetAttribute("Owner", nil) local d = Data.Get(me) d.tutorial, d.goal, d.bestStage = 5, 0, 8 require(root.Services.SyncService).MarkDirty(me) Sim.run(6) snap("s_hub")
-		if Menus.windows.All then Menus.Open("All") Sim.run(0.8) snap("s_all") Menus.Close() Sim.run(0.4) end
-		Menus.Open("Guardians") Sim.run(0.8) snap("s_guard") Menus.Close() Sim.run(0.4) Menus.Open("Quests") Sim.run(0.8) snap("s_quests") Menus.Close() Sim.run(0.4)
+		me:SetAttribute("Admin", nil) me:SetAttribute("Owner", nil) local d = Data.Get(me) d.tutorial, d.goal, d.bestStage = 5, 0, 8 d.guardianTier, d.guardian, d.awaken.storm = 7, "storm", 12 for i, n in ipairs({ 23, 31, 12, 44, 9, 18, 27, 6, 14, 21, 33, 5, 8, 11 }) do d.mats["o" .. i] = n end for z = 1, 6 do d.mats["m" .. z] = 9 + z * 7 end require(root.Services.SyncService).MarkDirty(me) Sim.run(6) snap("s_hub")
+		if Menus.windows.All then Menus.Open("All") Sim.run(0.8) snap("s_all") Menus.Close() Sim.run(0.4) end if Menus.windows.Boon then Menus.Open("Boon") Sim.run(0.8) snap("s_boon") Menus.Close() Sim.run(0.4) end
+		Menus.Open("Forge", "bag") Sim.run(0.8) snap("s_bag") Menus.Close() Sim.run(0.4) Menus.Open("Guardians") Sim.run(0.8) snap("s_guard") Menus.Close() Sim.run(0.4) Menus.Open("Quests") Sim.run(0.8) snap("s_quests") Menus.Close() Sim.run(0.4)
 		req("Travel", 2) Sim.run(1) me.Character:PivotTo(CFrame.new(C.StageCenter(4) + Vector3.new(0, 4, 0))) Sim.run(5) snap("s_fight")
 	elseif n == "sv" then -- Forgotten Salvation: the bar in two halves, the buttons where the thumbs are
 		local d = Data.Get(me) d.tutorial, d.goal, d.bestStage = 8, 8, 17 adm("try", "salvation") Sim.run(0.5) d.awaken.salvation = 9 require(root.Services.SyncService).MarkDirty(me) Sim.run(2) require(root.Services.UltService).Add(me, 63) Sim.run(0.6) snap("sv_half")
@@ -127,6 +127,6 @@ for i = 4, #SimArgs do
 		roll(0.3) Menus.Open("Quests") roll(1.5) local b for _, x in ipairs(Menus.current.frame:GetDescendants()) do if x.Name == "Label" and x.Text == "CLAIM" then b = x.Parent.Parent break end end
 		Sim.click(b) roll(2.9) Menus.Close() roll(0.6) print("frames " .. k)
 	elseif n == "ult" then adm("fillUlt") Sim.run(0.4) key("R") Sim.run(0.7) snap("ult") Sim.run(8)
-	else local w, tab = string.match(n, "^(%a+)(%d*)$") Menus.Open(w, w == "Scroll" and "bamboo" or nil) Sim.run(0.6) if tab ~= "" then Menus.current.pick(tonumber(tab)) Sim.run(0.4) end snap(n) Menus.Close() Sim.run(0.4) end
+	else local w, tab = string.match(n, "^(%a+)(%d*)$") Menus.Open(w, w == "Scroll" and "bamboo" or nil) Sim.run(1.3) if tab ~= "" then Menus.current.pick(tonumber(tab)) Sim.run(0.4) end snap(n) Menus.Close() Sim.run(0.4) end
 end
 finish("gui")

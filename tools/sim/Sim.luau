@@ -678,7 +678,7 @@ function Travel:TeleportAsync(place, list, options)
 end
 local services = { MarketplaceService = Market, PolicyService = Policy, TeleportService = Travel, Players = Players, RunService = Run, TweenService = Tween, DataStoreService = Data, UserInputService = UIS, ReplicatedStorage = rsProxy, ContentProvider = setmetatable({ PreloadAsync = function(_, list, done) -- everything is there at once
 	for _, x in ipairs(done and list or {}) do done(typeof(x) == "Instance" and x.Image or x, Enum.AssetFetchStatus.Success) end
-end }, { __index = quiet }), StarterGui = quiet, SocialService = quiet, ContextActionService = quiet, GuiService = { GetGuiInset = function() return Vector2.new(0, 36), Vector2.zero end, IsTenFootInterface = function() return false end } }
+end }, { __index = quiet }), StarterGui = quiet, SocialService = quiet, ContextActionService = quiet, GuiService = { TouchControlsEnabled = true, GetGuiInset = function() return Vector2.new(0, 36), Vector2.zero end, IsTenFootInterface = function() return false end } }
 Sim.closers = {}
 Sim.game = setmetatable({ JobId = "sim-1", CreatorId = 0, CreatorType = Enum.CreatorType.User, PlaceId = 0 }, { __index = function(t, k)
 	if k == "GetService" then

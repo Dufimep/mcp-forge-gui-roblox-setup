@@ -575,9 +575,7 @@ local function buildWindow()
 	local slots = {}
 	for i = 1, P.most do
 		local f = new("Frame", { Name = "Slot" .. i, BackgroundColor3 = C.row, Size = u2(1 / 3, -10, 0, 218), Position = u2((i - 1) / 3, i == 1 and 0 or (i - 1) * 5, 0, 4), Parent = w.body })
-		K.corner(f, 18)
-		local rim = K.stroke(f, C.ink, 3)
-		K.gradient(f, WHITE, rgb(140, 150, 196), 90)
+		local rim = K.paper(f, nil, C.ink)
 		local pic = portrait(f, 96, u2(0.5, 0, 0, 14), Vector2.new(0.5, 0))
 		local name = K.label(f, "", 22, u2(0, 8, 0, 114), u2(1, -16, 0, 28), nil, nil, 3)
 		name.TextWrapped, name.TextTruncate = false, Enum.TextTruncate.AtEnd
@@ -611,15 +609,13 @@ local function buildWindow()
 	end
 	-- what a party is good for
 	local strip = new("Frame", { BackgroundColor3 = C.deep, BackgroundTransparency = 0.1, Size = u2(1, 0, 0, 40), Position = u2(0, 0, 0, 232), Parent = w.body })
-	K.corner(strip, 14)
-	K.stroke(strip, C.ink, 2.5)
+	K.paper(strip)
 	local pct = math.floor(P.bonus * 100 + 0.5)
 	K.label(strip, "+" .. pct .. "% Chi and Coins for each friend at your side.   Foes hold out longer.   Friends can lift you up.", 16, u2(0, 12, 0, 0), u2(1, -24, 1, 0), rgb(170, 255, 236), nil, 2)
 	-- and what friends from Roblox are good for
 	local FR = Config.Friends
 	local more = new("Frame", { Name = "Friends", BackgroundColor3 = C.deep, BackgroundTransparency = 0.1, Size = u2(1, 0, 0, 40), Position = u2(0, 0, 0, 278), Parent = w.body })
-	K.corner(more, 14)
-	K.stroke(more, C.gold, 2.5)
+	K.paper(more, nil, C.gold)
 	local about = K.label(more, "", 16, u2(0, 12, 0, 0), u2(1, -24, 1, 0), rgb(255, 226, 150), nil, 2)
 	local list = Menus.Scroll(w.body, u2(1, 0, 1, -392), u2(0, 0, 0, 326))
 	K.list(list, nil, 8)
