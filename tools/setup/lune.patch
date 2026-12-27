@@ -1,0 +1,20 @@
+--- Cargo.lock
++++ Cargo.lock
+@@ -1545,8 +1545,6 @@
+ [[package]]
+ name = "lune-roblox"
+ version = "0.4.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6e00c41795a9af53ed2afb79636e586fc5de40bacd5dad6f98a6e1177b51a0b3"
+ dependencies = [
+  "glam",
+  "lune-utils",
+--- Cargo.toml
++++ Cargo.toml
+@@ -247,3 +247,6 @@
+ [lints.clippy.wildcard_imports]
+ level = "allow"
+ priority = 1
++
++[patch.crates-io]
++lune-roblox = { path = "../rbx" }

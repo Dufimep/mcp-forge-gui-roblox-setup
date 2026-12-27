@@ -1,0 +1,25 @@
+{
+  "name": "view",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/almendra": "^5.3.1",
+    "@fontsource/balthazar": "^5.3.1",
+    "@fontsource/fondamento": "^5.3.1",
+    "@fontsource/fredoka-one": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1",
+    "@fontsource/josefin-sans": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
+    "@fontsource/michroma": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.170.0"
+  }
+}
