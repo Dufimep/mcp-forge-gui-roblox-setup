@@ -47,12 +47,12 @@ local toastList
 local lastToast = {}
 local toast, showEvents
 function toast(text, kind)
-	if State.wish then
-		-- the film of a draw is running: the news waits until it is over
+	if State.wish or State.result then
+		-- the film of a draw or the result of a duel is on the screen: the news waits until it is over
 		task.spawn(function()
 			repeat
 				task.wait(0.25)
-			until not State.wish
+			until not State.wish and not State.result
 			toast(text, kind)
 		end)
 		return
@@ -319,7 +319,7 @@ local function buildLeft()
 		K.press(b, function()
 			openMenu(d[1])
 		end)
-		ui.dock[d[1]] = { button = b, badge = bd }
+		ui.dock[d[1]] = { button = b, badge = bd, key = d[4] }
 	end
 	ui.rebPct = K.label(ui.dock.Rebirth.button, "0%", 15, u2(1, -40, 0, -9), UDim2.fromOffset(52, 20), C.green, nil, 2.5)
 end
@@ -406,7 +406,7 @@ local function buildBottom()
 		end)
 	end
 	-- health
-	ui.hp = K.vital(f, touch and 372 or 420, 20, touch and u2(0.5, 14, 0, 60) or u2(0.5, 10, 0, 93), C.green, Vector2.new(0.5, 0))
+	ui.hp = K.vital(f, 372, 20, u2(0.5, 14, 0, 60), C.green, Vector2.new(0.5, 0))
 	ui.hpL = K.label(ui.hp.back, "100 / 100", 15, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
 	-- level
 	ui.xp = K.bar(f, UDim2.fromOffset(424, 38), u2(0.5, 10, 0, 118), C.gold, Vector2.new(0.5, 0), 16)
@@ -446,12 +446,15 @@ local function buildBottom()
 		local sub = K.label(b.face, K.isPhone() and string.match(s.name, "%S+") or s.name, 12, u2(0, 34, 1, -18), u2(1, -38, 0, 14), C.ivory, nil, 1.5)
 		ui.surge[i] = { b = b, sub = sub, color = color }
 	end
-	local ab = K.button({ Parent = row, Size = UDim2.fromOffset(92, 54), Color = C.grey, Text = "", TextSize = 17, LayoutOrder = 9, OnClick = function()
+	function ui.swing()
 		if State.playtime < Config.AutoSwingAfter then
 			toast("Auto Swing unlocks in " .. Format.time(Config.AutoSwingAfter - State.playtime), "info")
 		else
 			Combat.SetAuto(not Combat.auto)
 		end
+	end
+	local ab = K.button({ Parent = row, Size = UDim2.fromOffset(92, 54), Color = C.grey, Text = "", TextSize = 17, LayoutOrder = 9, OnClick = function()
+		ui.swing()
 	end })
 	K.icon(ab.face, "Auto", UDim2.fromOffset(38, 38), u2(0, 0, 0.5, 0), Vector2.new(0, 0.5))
 	ab.label.Size = u2(1, -42, 0.6, 0)
@@ -740,11 +743,7 @@ local function refreshSlots(d)
 			end
 			s.off = true
 		end
-		if touch then -- what cannot be used has no button on a small screen
-			s.button.Visible = not s.off
-		elseif slot == "G" then
-			s.button.Visible = two ~= nil
-		end
+		s.button.Visible = not s.off -- what cannot be used has no button
 	end
 	local m1 = ui.skills.M1
 	m1.name.Text = beast and beast.moves[1] or "ATTACK"
@@ -756,12 +755,10 @@ local function refreshSlots(d)
 	-- Time Over: his second passive, and the way from one of his forms to the next
 	local form, most = me:GetAttribute("GuardianStage") or 1, two and Formulas.stage(Formulas.awakenLevel(d, d.guardian)) or 1
 	local chance, change = ui.skills.P, ui.skills.N
-	chance.button.Visible = two ~= nil and (Moves.Undo(d.guardian, form) ~= nil or not touch)
+	chance.button.Visible = two ~= nil and Moves.Undo(d.guardian, form) ~= nil
 	change.button.Visible = two ~= nil and most > 1
-	if touch then
-		ui.skills.R.button.Visible = two == nil
-	end
-	ui.skills.C.name.Text = two and touch and "Dash" or LABEL.C
+	ui.skills.R.button.Visible = two == nil -- his bar is the button
+	ui.skills.C.name.Text = two and "Dash" or LABEL.C
 	if two then
 		local f = Config.Form(d.guardian, form)
 		local has = Moves.Undo(d.guardian, form)
@@ -1314,7 +1311,7 @@ local function refreshUlt()
 	s.name.TextColor3 = (full or half) and C.gold or Color3.new(1, 1, 1)
 	s.face.BackgroundColor3 = def.c2:Lerp(def.c1, 0.3)
 	setFill(s, w)
-	s.spin.Visible = (full or half) and not (two and touch)
+	s.spin.Visible = (full or half) and not two
 	s.spin.ImageColor3 = def.c1
 	local b = ui.skills.F
 	b.art.set({ "claw", "flame" }, beast and beast.c1 or C.soft, beast and beast.c2 or C.grey, not (full and beast))
@@ -1323,9 +1320,7 @@ local function refreshUlt()
 	b.face.BackgroundColor3 = beast and beast.c2 or C.grey
 	setFill(b, beast and v or 0)
 	b.spin.Visible = full and beast ~= nil
-	if touch then
-		b.button.Visible = beast ~= nil
-	end
+	b.button.Visible = beast ~= nil
 	b.spin.ImageColor3 = beast and beast.c1 or C.gold
 	if full and not ui.ultFull then
 		ui.ultScale.Scale = 1.16
@@ -1499,6 +1494,10 @@ function Hud.Start()
 	State.On("UltCutin", function(on)
 		gui.Enabled = not on
 		toastList.Visible = not State.wish -- old news has no place in the film of a draw
+	end)
+	State.On("Result", function(on) -- nothing lies over the result of a duel
+		State.result = on or nil
+		toastList.Visible = not on
 	end)
 	State.On("Fx:Face", faceCamera)
 	State.On("Toast", toast)

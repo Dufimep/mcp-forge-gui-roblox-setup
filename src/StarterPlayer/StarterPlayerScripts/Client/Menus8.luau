@@ -785,7 +785,8 @@ local function buildBrew(page)
 	local cards = {}
 	for i, p in ipairs(Potions.List) do
 		local f = new("Frame", { Name = p.key, LayoutOrder = i, Parent = list })
-		local st = K.card(f, p.c)
+		local st = K.paper(f, nil, p.c)
+		K.blot(f, i, 78, u2(0, 40, 0, 38), p.c)
 		local ic = K.icon(f, "brew_" .. p.key, UDim2.fromOffset(62, 62), u2(0, 9, 0, 5))
 		local have = K.label(f, "", 17, u2(0, 10, 1, -34), UDim2.fromOffset(60, 24), C.gold, nil, 0)
 		K.label(f, p.name, 19, u2(0, 82, 0, 8), UDim2.fromOffset(220, 24), nil, LEFT, 0)
@@ -812,7 +813,7 @@ local function buildBrew(page)
 			local left = d.potions and d.potions[key] or 0
 			c.text.Text = left > 0 and c.p.text .. ", still " .. Format.time(left) or c.p.text .. ", " .. c.p.seconds // 60 .. " min"
 			c.text.TextColor3 = left > 0 and C.cyan or C.soft
-			c.st.pick(left > 0)
+			c.st.Color = left > 0 and C.ivory or c.p.c
 			local cost = Potions.Cost(c.p, d)
 			for k, x in ipairs(c.costs) do
 				local m = cost.mats[k - 1]
@@ -1025,7 +1026,8 @@ local function buildWork(page)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(278, 196), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = list })
 	local function card(order, color, title, desc)
 		local f = new("Frame", { LayoutOrder = order, Parent = list })
-		K.card(f, color)
+		K.paper(f, nil, color)
+		K.blot(f, order, 104, u2(0, 54, 0, 56), color)
 		K.label(f, title, 20, u2(0, 108, 0, 10), u2(1, -114, 0, 46), nil, LEFT, 2.5)
 		local s = K.label(f, desc, 15, u2(0, 108, 0, 56), u2(1, -114, 0, 44), C.soft, LEFT, 1.5)
 		s.TextYAlignment = Enum.TextYAlignment.Top

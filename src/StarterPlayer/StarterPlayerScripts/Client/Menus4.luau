@@ -189,7 +189,8 @@ local function buildStatus()
 	local p2 = new("Frame", { BackgroundTransparency = 1, Size = u2(1, 0, 1, -52), Position = u2(0, 0, 0, 52), Visible = false, Parent = right })
 	pages[2] = p2
 	local side = new("Frame", { Name = "Look", Size = u2(1, 0, 0, 214), Parent = p2 })
-	local look = K.card(side, C.grey, 12)
+	local look = K.paper(side, nil, C.grey)
+	local spot = K.blot(side, 1, 92, u2(0, 52, 0, 50), C.grey)
 	local em = K.icon(side, "Gifts", UDim2.fromOffset(64, 64), u2(0, 20, 0, 18))
 	local name = K.label(side, "", 23, u2(0, 100, 0, 12), u2(1, -112, 0, 28), C.ivory, LEFT, 0)
 	name.TextWrapped = false
@@ -221,7 +222,7 @@ local function buildStatus()
 	pages[3] = p3
 	local function block(order, icon, h)
 		local f = new("Frame", { Size = u2(1, 0, 0, h), LayoutOrder = order, Parent = p3 })
-		local c = { f = f, card = K.card(f, C.grey, 10), ic = K.icon(f, icon, UDim2.fromOffset(30, 30), u2(0, 14, 0, 12)) }
+		local c = { f = f, card = K.paper(f, nil, C.grey), ic = K.icon(f, icon, UDim2.fromOffset(30, 30), u2(0, 14, 0, 12)) }
 		c.t = K.label(f, "", 19, u2(0, 58, 0, 7), u2(1, -130, 0, 24), C.ivory, LEFT, 0)
 		c.n = K.label(f, "", 17, u2(1, -78, 0, 7), UDim2.fromOffset(64, 24), C.gold, RIGHT, 0)
 		c.l = K.label(f, "", 16, u2(0, 58, 0, 31), u2(1, -72, 1, -36), C.soft, LEFT, 0, K.Body)
@@ -284,8 +285,7 @@ local function buildStatus()
 		cmp.Text = ""
 		if info then
 			local f = forged(d, info)
-			look.set(f and f.color or C.grey)
-			look.pick(false)
+			look.Color, spot.ImageColor3 = f and f.color or C.grey, f and f.color or C.grey
 			K.setIcon(em, f and f.kind or info == "weapon" and "Weapon" or "Crown")
 			em.ImageTransparency = f and 0 or 0.5
 			name.Text = f and f.name or info == "weapon" and "No weapon yet" or "No crown yet"
@@ -296,7 +296,7 @@ local function buildStatus()
 			return
 		end
 		if not item then
-			look.set(C.grey)
+			look.Color, spot.ImageColor3 = C.grey, C.grey
 			K.setIcon(em, place and Talismans.Slots[place].icon or "Gifts")
 			em.ImageTransparency = 0.5
 			name.Text, rar.Text, main.Text = place and "No " .. Talismans.Slots[place].name:lower() .. " yet" or "Nothing picked", "", ""
@@ -305,8 +305,7 @@ local function buildStatus()
 		end
 		local s, r = Talismans.Slots[item.s], rarity(item)
 		local on = worn(d, item) == picked
-		look.set(r.color)
-		look.pick(false)
+		look.Color, spot.ImageColor3 = r.color, r.color
 		K.setIcon(em, Talismans.Picture(item))
 		em.ImageTransparency = 0
 		name.Text = Talismans.Name(item) .. ((item.l or 0) > 0 and "  +" .. item.l or "")
@@ -447,12 +446,11 @@ local function buildStatus()
 		elseif w.tab == 3 then
 			bond.t.Text = bonds and bonds.name or "Weapon and guardian"
 			bond.l.Text = bonds and bonds.text or "Carry the same kind of weapon as your guardian, and you strike together."
-			bond.card.set(bonds and C.cyan or C.grey)
-			bond.card.pick(false)
+			bond.card.Color = bonds and C.cyan or C.grey
 			for i, c in ipairs(setRows) do
 				local set, have = Talismans.Sets[i], n[i] or 0
 				c.n.Text = have .. " / 6"
-				c.card.set(have >= 2 and set.c or C.grey)
+				c.card.Color = have >= 2 and set.c or C.grey
 				c.f.LayoutOrder = 10 - have * 10 + i
 				local t = {}
 				for _, x in ipairs({ { 2, set.two }, { 4, set.four }, { 6, set.six } }) do

@@ -472,7 +472,7 @@ end
 local frame
 local function buildFrame()
 	local root = K.root("PartyFrame", 0) -- under the HUD: big news may pass over it
-	local f = new("Frame", { Name = "Friends", BackgroundTransparency = 1, Size = UDim2.fromOffset(226, 200), Position = UDim2.fromOffset(262, 156), Visible = false, Parent = root })
+	local f = new("Frame", { Name = "Friends", BackgroundTransparency = 1, Size = UDim2.fromOffset(226, 200), Position = UDim2.fromOffset(18, 250), Visible = false, Parent = root })
 	local head = new("TextButton", { Name = "Head", Text = "", AutoButtonColor = false, BackgroundColor3 = TEAL, Size = UDim2.fromOffset(150, 30), Parent = f })
 	K.corner(head, 15)
 	K.stroke(head, C.ink, 2.5)

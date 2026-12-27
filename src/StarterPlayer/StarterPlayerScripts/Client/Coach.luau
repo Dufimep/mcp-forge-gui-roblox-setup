@@ -49,7 +49,14 @@ local function through(window, opener, what)
 		if w and Menus.current == w then
 			return w.next(what)
 		end
-		return not Menus.current and opener and Hud.root:FindFirstChild(opener, true) or nil
+		local open = Menus.current
+		if not opener or open and open.name ~= "All" then
+			return nil
+		elseif open then
+			return open.body:FindFirstChild(opener, true)
+		end
+		local tile = Hud.root:FindFirstChild("Tile_" .. opener)
+		return tile and tile.Visible and tile or Hud.root:FindFirstChild("Menu")
 	end
 end
 -- word: the headline; line: what to do; at: which button (key: how it is called on a keyboard); spot, name: where
@@ -336,9 +343,7 @@ local function show(n, a, b, can)
 		speak(s.word, line, s.c)
 		local status = id == "wear"
 		State.Emit("Isle", true, status)
-		if touch then
-			HudPhone.Isle(true, status)
-		end
+		HudPhone.Isle(true, status)
 		for i, p in ipairs(ui.pearls) do
 			p.BackgroundColor3 = i < n and C.green or i == n and C.gold or C.deep
 			p.Size = i == n and UDim2.fromOffset(20, 20) or UDim2.fromOffset(14, 14)
@@ -369,9 +374,7 @@ local function isle(on, lessons)
 	State.isle = on or nil
 	State.guided = on and "isle" or nil
 	State.Emit("Isle", on)
-	if touch then
-		HudPhone.Isle(on)
-	end
+	HudPhone.Isle(on)
 	ui.skip.frame.Visible = on
 	ui.row.Visible = on
 	if on then

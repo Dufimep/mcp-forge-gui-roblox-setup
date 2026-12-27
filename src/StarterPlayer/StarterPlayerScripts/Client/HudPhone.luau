@@ -1,6 +1,6 @@
 -- Client.HudPhone (ModuleScript)
--- The HUD looks the same everywhere. On a phone or tablet only this is different: while there is a fight the buttons of the windows
--- are folded away, so that nothing is hit by mistake and the picture stays free. One small tile brings them back.
+-- The screen while playing, the same on a phone and on a PC (there with the letters of the keys): who fights beside you opens the
+-- menu, five signs, one quest, Chi and health, the round buttons. In a fight the signs are gone.
 local Players = game:GetService("Players")
 
 local K = require(script.Parent.UIKit)
@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Menus = require(script.Parent.Menus)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Format = require(game:GetService("ReplicatedStorage").Shared.Format)
+local Combat = require(script.Parent.Combat)
 local new, C = K.new, K.C
 local me = Players.LocalPlayer
 
@@ -18,9 +19,6 @@ local HudPhone = {}
 function HudPhone.Isle() end
 
 function HudPhone.Start()
-	if not K.isTouch() then
-		return
-	end
 	local ui, root = Hud.ui, Hud.root
 	ui.toastMost = 2 -- never more than two lines of news at once
 
@@ -55,6 +53,14 @@ function HudPhone.Start()
 		f.Name, f.Visible = "Dot", false
 		K.art(f, "disc", UDim2.fromOffset(14, 14), UDim2.fromScale(0.5, 0.5), MID, Color3.fromRGB(255, 62, 84))
 		return f
+	end
+	-- the letter that does the same on a keyboard
+	local function letter(b, id, pos)
+		local k = not K.isTouch() and (ui.dock[id] and ui.dock[id].key or id == "Admin" and "K")
+		if k then
+			local f = K.wear(K.art(b, "disc", UDim2.fromOffset(24, 24), pos, MID, nil, 0, 5), "ImageColor3", "ink")
+			K.label(f, k, 14, u2(0, 0, 0, 0), u2(1, 0, 1, 0), white, nil, 0)
+		end
 	end
 	local function open(b, id, pic)
 		K.press(b, function()
@@ -111,25 +117,32 @@ function HudPhone.Start()
 		g.Rotation = ({ -6, 4, -3, 7 })[(i + line) % 4 + 1]
 		local l = K.label(b, t[2], 21, u2(0, 0, 1, -30), u2(1, 0, 0, 29), white, nil, 2)
 		local d = dot(b, u2(0.5, 42, 0, 12))
+		letter(b, t[1], u2(0.5, -44, 0, 14))
 		open(b, t[1], g)
 		cells[t[1]] = { b = b, l = l, g = g, blot = blot, tone = HUES[t[5]], dot = d, from = t[4], name = t[2] }
 	end
 	local money = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(320, 40), Position = u2(1, -92, 0, 20), AnchorPoint = Vector2.new(1, 0), Parent = w.body })
 	w.purse.Parent, w.purse.Position, w.purse.AnchorPoint = money, UDim2.fromScale(1, 0), Vector2.new(1, 0)
 	local edge = {}
-	for i, t in ipairs({ { "Close", nil }, { "Settings", "Settings" }, { "Codes", "Codes" }, { "Admin", "Crown" } }) do
+	for i, t in ipairs({ { "Close", nil }, { "Season", "Season" }, { "Duel", "Duel" }, { "Codes", "Codes" }, { "Settings", "Settings" }, { "Admin", "Crown" } }) do
 		local b = new("TextButton", { Name = t[1], Text = "", BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 60), Position = u2(1, -48, 0, 40 + (i - 1) * 78), AnchorPoint = MID, Parent = w.body })
 		K.wear(K.art(b, "disc", u2(1, 5, 1, 7), u2(0.5, 0, 0.5, 3), MID), "ImageColor3", "ink")
 		K.art(b, "disc", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), MID, C.ivory)
 		if t[2] then
-			open(b, t[1], K.icon(b, t[2], UDim2.fromOffset(52, 52), UDim2.fromScale(0.5, 0.5), MID))
+			local pic = t[1] == "Duel" and K.duelIcon(b, 46, UDim2.fromScale(0.5, 0.5), MID) or K.icon(b, t[2], UDim2.fromOffset(52, 52), UDim2.fromScale(0.5, 0.5), MID)
+			open(b, t[1], pic)
+			K.label(b, t[1], 20, u2(0, -132, 0, 0), u2(0, 122, 1, 0), white, Enum.TextXAlignment.Right, 2)
+			letter(b, t[1], UDim2.fromScale(0.08, 0.1))
+			if ui.util[t[1]] then
+				cells[t[1]] = { dot = dot(b, UDim2.fromScale(0.9, 0.12)), from = 0 }
+			end
 		else
 			K.glyph(b, "x", 34, UDim2.fromScale(0.5, 0.5), MID, Color3.fromRGB(255, 86, 96))
 			K.press(b, Menus.Close)
 		end
 		edge[i] = b
 	end
-	local crown = edge[4]
+	local crown = edge[6]
 
 	-- THE SCREEN ------------------------------------------------------------------------------------------------------------
 	-- top left who fights beside you: his face in a ring of the brush opens the menu
@@ -153,6 +166,7 @@ function HudPhone.Start()
 		pic.Rotation, shade.Rotation = i % 2 == 0 and 4 or -4, i % 2 == 0 and 4 or -4
 		open(b, t[1], pic)
 		tiles[t[1]] = { b = b, dot = dot(b, u2(1, -8, 0, 10)) }
+		letter(b, t[1], u2(0, 6, 0, 10))
 	end
 	-- the quest on a stroke of ink
 	naked(ui.goal)
@@ -186,6 +200,12 @@ function HudPhone.Start()
 	ui.lvl.Position, ui.lvl.Size, ui.lvl.TextSize, ui.lvl.TextXAlignment, ui.lvl.ZIndex = u2(0.5, -226, 0, 56), UDim2.fromOffset(60, 32), 27, Enum.TextXAlignment.Center, 4
 	ui.toastMost = 1
 	ui.toasts.Position = u2(0.5, 0, 0, 262)
+	-- strikes by itself, once that is earned: at the end of the health
+	local auto = new("TextButton", { Name = "Auto", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(46, 46), Position = u2(0.5, 236, 0, 70), AnchorPoint = MID, Visible = false, ZIndex = 5, Parent = ui.bottomF })
+	K.wear(K.art(auto, "disc", u2(1, 5, 1, 7), u2(0.5, 0, 0.5, 2), MID, nil, 0, 0), "ImageColor3", "ink")
+	local autoDisc = K.art(auto, "disc", UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), MID, C.ivory, 0, 0)
+	local autoPic = K.icon(auto, "Auto", UDim2.fromOffset(38, 38), UDim2.fromScale(0.5, 0.5), MID)
+	K.press(auto, ui.swing)
 	-- a gift of Chi lies ready beside him
 	local boost = new("TextButton", { Name = "Boost", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(216, 54), Position = u2(0.5, 150, 0.5, 30), Visible = false, Parent = root })
 	K.wear(K.cut(boost, "pill", u2(1, 6, 1, 6), u2(0.5, 0, 0.5, 3), MID), "ImageColor3", "ink")
@@ -328,6 +348,9 @@ function HudPhone.Start()
 			face.spin(math.sin(os.clock() * 0.8) * 0.2)
 			sun.Rotation = os.clock() * 6 % 360
 		end
+		if Combat.auto then
+			autoPic.Rotation = os.clock() * 120 % 360
+		end
 		if boost.Visible then
 			egg.Rotation = math.sin(os.clock() * 5) * 7
 		end
@@ -351,17 +374,21 @@ function HudPhone.Start()
 			local free = d.bestStage >= c.from
 			c.dot.Visible = free and lit(id)
 			any = any or c.dot.Visible and not tiles[id]
-			c.l.Text = free and c.name or "Island " .. c.from
-			c.g.ImageColor3 = free and white or Color3.fromRGB(70, 56, 120)
-			c.blot.ImageColor3 = free and c.tone or Color3.fromRGB(116, 98, 176)
+			if c.l then
+				c.l.Text = free and c.name or "Island " .. c.from
+				c.g.ImageColor3 = free and white or Color3.fromRGB(70, 56, 120)
+				c.blot.ImageColor3 = free and c.tone or Color3.fromRGB(116, 98, 176)
+			end
 		end
 		if not State.isle then
 			for id, t in pairs(tiles) do
-				t.b.Visible = id == "All" or not fight
+				t.b.Visible = not ui.dueling and (id == "All" or not fight)
 				t.dot.Visible = id == "All" and any or id ~= "All" and lit(id)
 			end
 		end
 		crown.Visible = me:GetAttribute("Admin") == true
+		auto.Visible = State.playtime >= Config.AutoSwingAfter
+		autoDisc.ImageColor3 = Combat.auto and C.green or C.ivory
 		-- who stands beside you
 		local def = Config.Guardians[Config.GuardianIndex[d.guardian]]
 		if w.who ~= def.id then
@@ -386,7 +413,7 @@ function HudPhone.Start()
 			end
 		end
 		local before = boost.Visible
-		boost.Visible = gift ~= "" and not fight and not State.isle
+		boost.Visible = gift ~= "" and not fight and not ui.dueling and not State.isle
 		boostL.Text = gift
 		if boost.Visible and not before and not out then
 			K.enter(boost, 90, 0, 0.4)

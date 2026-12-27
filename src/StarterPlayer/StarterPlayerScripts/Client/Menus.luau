@@ -168,6 +168,11 @@ function Menus.Window(name, title, icon, color, size)
 		local p = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(122, 36), LayoutOrder = order, Parent = purse })
 		K.wear(K.cut(p, "pill", UDim2.fromScale(1, 1), nil, nil, nil, 0.18), "ImageColor3", "ink")
 		local pic = K.icon(p, id, UDim2.fromOffset(48, 48), u2(0, 6, 0.5, -1), MID)
+		if id == "Pearl" then -- where they are to be had for free
+			K.press(new("TextButton", { Name = "Free", Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = p }), function()
+				Menus.Open("FreePearls")
+			end)
+		end
 		return K.label(p, "", 20, u2(0, 30, 0, 0), u2(1, -46, 1, 0), nil, Enum.TextXAlignment.Right, 0), pic
 	end
 	local a, aPic = coin("Pearl", 1)
@@ -368,7 +373,7 @@ local function buildGuardians()
 	w.tint.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.3, 0.62), NumberSequenceKeypoint.new(0.62, 0.86), NumberSequenceKeypoint.new(1, 0.3) })
 	w.tint.Rotation = 0
 	-- the faces, down the left edge
-	local grid = new("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 540), Position = u2(0, -106, 0, 6), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 0, Parent = w.body })
+	local grid = new("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 540), Position = u2(0, K.isTouch() and -106 or -72, 0, 6), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 0, Parent = w.body })
 	K.list(grid, Enum.FillDirection.Vertical, 8, Enum.HorizontalAlignment.Left)
 	-- what else belongs to a guardian
 	w.words = {}
