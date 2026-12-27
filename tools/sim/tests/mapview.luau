@@ -16,6 +16,8 @@ local SPOTS = {
 	hubfar = { at = function() return Vector3.new(120, 90, 210), Vector3.new(0, 0, -30) end },
 	top = { at = function() return Vector3.new(0, 560, 1), Vector3.new(0, 0, 0) end },
 	arrive = { at = function() return Vector3.new(0, 11, 92), Vector3.new(0, 9, 0) end },
+	real = { at = function() return Vector3.new(0, 9.5, 94), Vector3.new(0, 6, 60) end },
+	walk = { at = function() return Vector3.new(7, 9.5, 92), Vector3.new(0, 4.4, 72) end }, lawn = { at = function() return Vector3.new(70, 10, 92), Vector3.new(100, 4, 66) end },
 	west = { at = function() return Vector3.new(10, 26, 40), Vector3.new(-110, 4, 10) end },
 	nw = { at = function() return Vector3.new(-30, 34, -92), Vector3.new(-82, 5, -190) end },
 	ne = { at = function() return Vector3.new(30, 34, -80), Vector3.new(112, 5, -160) end },
@@ -28,6 +30,7 @@ local SPOTS = {
 	garden = { at = function() return Vector3.new(-92, 20, -36), Vector3.new(-145, 5, -77) end },
 	forge = { at = function() return Vector3.new(104, 13, -108), Vector3.new(149, 9, -154) end }, forgein = { at = function() return Vector3.new(132, 9, -137), Vector3.new(152, 6, -157) end }, forgetop = { at = function() return Vector3.new(90, 60, -90), Vector3.new(150, 6, -155) end },
 	scrolls = { at = function() return Vector3.new(30, 26, 70), Vector3.new(74, 5, 140) end },
+	fightb = stage(1, 30, 12, 6), fighte = stage(4, 30, 12, 6), fightf = stage(16, 30, 12, 6), fightm = stage(10, 30, 12, 6),
 	bamboo = stage(1), ember = stage(4), storm = stage(7), moon = stage(10), celestial = stage(13), frost = stage(16), abyss = stage(19), dune = stage(22), fungal = stage(25), iron = stage(28), blood = stage(31), prism = stage(34), grave = stage(37), astral = stage(40), void = stage(43),
 	titan = { titan = true, at = function() return C.Map.titanCenter + Vector3.new(10, 40, 120), C.Map.titanCenter + Vector3.new(0, 10, 0) end },
 	duel = { duel = true, at = function() return C.Duel.arenas[1] + Vector3.new(6, 22, 62), C.Duel.arenas[1] + Vector3.new(0, 4, 0) end },
@@ -55,7 +58,9 @@ elseif string.sub(SimArgs[3], 1, 5) == "isle:" then -- isle:<spot,spot,...>
 	for n in string.gmatch(string.sub(SimArgs[3], 6), "[^,]+") do cam.CameraType = Enum.CameraType.Scriptable cam.CFrame = CFrame.lookAt(I + EYES[n][1], I + EYES[n][2]) Sim.run(0.2) cam.CFrame = CFrame.lookAt(I + EYES[n][1], I + EYES[n][2]) record(n, cam.CFrame.Position, {}) end
 	done = true
 end
-for name in string.gmatch(done and "" or SimArgs[3], "[^,]+") do
+local function tough(s) for _, e in pairs(s.stage and require(root.Services.StageService).RunOf(me).enemies or {}) do e.hp, e.max = 1e60, 1e60 end end -- none falls while we film
+local fly = string.match(SimArgs[3], "^fly:%w+:(%d+)$") -- fly:<spot>:<frames>, fifteen a second: the camera drifts past, nobody of ours in the picture
+for name in string.gmatch(done and "" or fly and string.match(SimArgs[3], "^fly:(%w+)") or SimArgs[3], "[^,]+") do
 	local s = SPOTS[name]
 	if s.stage then adm("island", s.stage) Sim.run(1) adm("god") end
 	State.stage = s.stage and { stage = s.stage, state = "cleared", left = 0, total = 1, wave = 1, waves = 1 } or nil
@@ -63,7 +68,17 @@ for name in string.gmatch(done and "" or SimArgs[3], "[^,]+") do
 	local from, to = s.at()
 	cam.CFrame = CFrame.lookAt(from, to)
 	me.Character:PivotTo(CFrame.new(to.X, to.Y + 1, to.Z))
-	for _ = 1, 60 do me.Character:PivotTo(CFrame.new(to.X, to.Y + 1, to.Z)) Sim.run(0.05) end
+	local stand = fly and Vector3.new(from.X, s.stage and 3 or from.Y, from.Z) + (to - from).Unit * Vector3.new(1, 0, 1) * (s.stage and 18 or -60) or to
+	for k = 1, 60 do local at = to me.Character:PivotTo(CFrame.new(at.X, at.Y + 1, at.Z)) if fly then tough(s) end Sim.run(0.05) end
+	for i = 1, tonumber(fly) or 0 do
+		local side, k = (to - from).Unit:Cross(Vector3.yAxis), i / fly
+		local at = s.stage and stand + side * (i // 20 % 2 * 76 - 38) or stand -- left and right of the picture by turns, so that they keep running about in it
+		me.Character:PivotTo(CFrame.new(at.X, at.Y + 1, at.Z))
+		tough(s)
+		cam.CFrame = CFrame.lookAt(from + side * (k * 7 - 3.5) + (to - from).Unit * k * 5, to + side * (k * 3 - 1.5)) Sim.run(1 / 15)
+		cam.CFrame = CFrame.lookAt(from + side * (k * 7 - 3.5) + (to - from).Unit * k * 5, to + side * (k * 3 - 1.5)) draw(frames, string.format("%s%03d", name, i), from, s)
+	end
+	if fly then break end
 	cam.CFrame = CFrame.lookAt(from, to)
 	Sim.run(0.1) cam.CFrame = CFrame.lookAt(from, to)
 	record(name, from, s)

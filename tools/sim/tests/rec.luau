@@ -24,7 +24,7 @@ local function solver(root)
 end
 local function record(frames, name, from, s)
 	local cam = workspace.CurrentCamera
-	local f = { name = name, sky = State.look and State.look.name, turn = get(L:FindFirstChildOfClass("Sky"), "SkyboxOrientation", Vector3.zero).Y, cam = cf(cam.CFrame), fov = cam.FieldOfView, parts = {}, lights = {}, decals = {} }
+	local f = { name = name, sky = State.look and State.look.name, turn = get(L:FindFirstChildOfClass("Sky"), "SkyboxOrientation", Vector3.zero).Y, cam = cf(cam.CFrame), fov = cam.FieldOfView, parts = {}, lights = {}, decals = {}, beams = {}, motes = {} }
 	if s.stage then f.at, f.dir = v3(C.StageCenter(s.stage)), v3(C.StageDir(s.stage)) end
 	local look = cam.CFrame.LookVector
 	local n = 0
@@ -42,10 +42,21 @@ local function record(frames, name, from, s)
 					local h = p.ClassName == "MeshPart" and "Mesh:" .. string.match(p.MeshId, "[%w]+$") or p.ClassName == "Part" and p.Shape.Name or "Block"
 					table.insert(f.parts, { s = v3(p.Size), c = cf(here), k = rgb(p.Color), m = p.Material.Name, t = r3(p.Transparency), h = h, sh = p.CastShadow })
 				end
+			elseif p:IsA("ParticleEmitter") and p.Enabled and p.Parent:IsA("BasePart") and p.Parent.Size == Vector3.new(70, 34, 70) then -- what drifts in the air of a realm
+				local e, rn, go = p.Parent, Random.new(5), p.Acceleration * os.clock() * 0.5
+				for _ = 1, math.floor(p.Rate * p.Lifetime.Max * 0.8) do
+					local k = rn:NextNumber()
+					table.insert(f.motes, { p = v3(e.Position + Vector3.new(((rn:NextNumber() * e.Size.X + go.X) % e.Size.X) - e.Size.X / 2, ((rn:NextNumber() * e.Size.Y + go.Y) % e.Size.Y) - e.Size.Y / 2, ((rn:NextNumber() * e.Size.Z + go.Z) % e.Size.Z) - e.Size.Z / 2)), s = r3(p.Size.Keypoints[2].Value), k = rgb(p.Color.Keypoints[1].Value:Lerp(p.Color.Keypoints[2].Value, k)), tex = string.match(p.Texture, "%d+$"), r = r3(k * 6.28 + os.clock() * (k - 0.5)), e = p.LightEmission })
+				end
 			elseif p:IsA("PointLight") and p.Enabled then
 				local a = p.Parent local pos = a:IsA("Attachment") and a.WorldPosition or a.Position
 				if (pos - from).Magnitude < 160 then table.insert(f.lights, { p = v3(pos), k = rgb(p.Color), r = p.Range, b = r3(p.Brightness) }) end
 			end
+		end
+	end
+	for _, b in ipairs(workspace.Terrain:GetChildren()) do
+		if b:IsA("Beam") and b.Enabled and b.Name == "Shaft" then
+			table.insert(f.beams, { a = v3(b.Attachment0.WorldPosition), b = v3(b.Attachment1.WorldPosition), w = { b.Width0, b.Width1 }, k = rgb(b.Color.Keypoints[1].Value), t = r3(b.Transparency.Keypoints[1].Value) })
 		end
 	end
 	local a, g, b, sky, u = L:FindFirstChildOfClass("Atmosphere"), L:FindFirstChild("Grade"), L:FindFirstChildOfClass("BloomEffect"), L:FindFirstChildOfClass("Sky"), L:FindFirstChild("UltGrade")

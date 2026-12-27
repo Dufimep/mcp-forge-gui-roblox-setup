@@ -37,9 +37,10 @@ ln -sfn "$R/assets/floors" $S/view/floors; ln -sfn "$R/assets/skies" $S/view/ski
 # RuStudio senders and the example of the new UI (a patched copy of the game)
 cp --update=none "$R"/tools/studio/* $S/; cp --update=none "$R"/tools/forge/figs.json $S/m3/; cp --update=none "$R"/tools/ui48/bg/*.png $S/l70/
 if [ ! -d $S/lean ]; then
-  mkdir -p $S/lean/tools; cp "$R"/tools/ui48/{sheet.py,sheet_g.js,reel.sh,reelcut.py} $S/; cp -r "$R"/tools/ui48/{proto_g.py,g.sh,glyphs.txt,g} "$R/src" $S/lean/
-  cp "$R"/tools/*.py $S/lean/tools/; cp -r "$R/tools/sim" $S/lean/tools/; cp "$R"/tools/ui48/tests/*.luau $S/lean/tools/sim/tests/; ln -s "$R/assets" $S/lean/assets
+  mkdir -p $S/lean/tools; cp "$R"/tools/ui48/{sheet.py,sheet_g.js,reel.sh,reelcut.py} $S/; cp -r "$R/src" $S/lean/; ln -s "$R"/tools/ui48/{proto_g.py,g.sh,glyphs.txt,g} $S/lean/
+  cp "$R"/tools/*.py $S/lean/tools/; cp -r "$R/tools/sim" $S/lean/tools/; ln -sf "$R"/tools/ui48/tests/*.luau $S/lean/tools/sim/tests/; ln -s "$R/assets" $S/lean/assets
   sed -i "s#$H#$S/lean#g; s#$S/patched.json#$S/lean/patched.json#" $S/lean/tools/sim/{host.luau,off.sh,sim.py}
   patch -s -p0 $S/lean/src/ReplicatedStorage/Shared/Config.luau < "$R/tools/ui48/config-percobaan.diff"
+  $S/bl/bin/python "$R/tools/ui48/w/meadow.py"
 fi
 echo "ready: cd $H && bash tools/check.sh && python3 tools/sim/sim.py export && tools/sim/off.sh signin"

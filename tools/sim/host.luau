@@ -332,10 +332,71 @@ end, function(m, v)
 	assert(realTypeof(v) == "CFrame", "Transform must be a CFrame")
 	side(m).tr = v
 end)
+-- where a piece really lies, for tests that set TRUE_VIEW.gui: x, y, w, h and the scale inside it (no automatic sizes)
+local function place(g)
+	if g:IsA("ScreenGui") or g.Name == "Root" then
+		local u = g:FindFirstChildOfClass("UIScale")
+		return 0, 0, VP.X, VP.Y, u and u.Scale or 1
+	end
+	local p = g.Parent
+	if not p or not (p:IsA("GuiObject") or p:IsA("ScreenGui")) then
+		return 100, 100, 200, 100, 1
+	end
+	local x, y, w, h, s = place(p)
+	local function size(o)
+		local u = o:FindFirstChildOfClass("UIScale")
+		u = u and u.Scale or 1
+		return (o.Size.X.Scale * w + o.Size.X.Offset * s) * u, (o.Size.Y.Scale * h + o.Size.Y.Offset * s) * u, u
+	end
+	local gw, gh, u = size(g)
+	if p:IsA("ScrollingFrame") then
+		x, y = x - p.CanvasPosition.X, y - p.CanvasPosition.Y
+	end
+	local list, grid = p:FindFirstChildOfClass("UIListLayout"), p:FindFirstChildOfClass("UIGridLayout")
+	if not list and not grid then
+		return x + g.Position.X.Scale * w + g.Position.X.Offset * s - g.AnchorPoint.X * gw, y + g.Position.Y.Scale * h + g.Position.Y.Offset * s - g.AnchorPoint.Y * gh, gw, gh, s * u
+	end
+	local all = {}
+	for i, c in ipairs(p:GetChildren()) do
+		if c:IsA("GuiObject") and c.Visible then
+			table.insert(all, { c, c.LayoutOrder, i })
+		end
+	end
+	table.sort(all, function(a, b)
+		return a[2] < b[2] or a[2] == b[2] and a[3] < b[3]
+	end)
+	if grid then
+		local cw, ch, px, py = grid.CellSize.X.Offset * s, grid.CellSize.Y.Offset * s, grid.CellPadding.X.Offset * s, grid.CellPadding.Y.Offset * s
+		local across = math.max(1, math.floor((w + px + 0.01) / (cw + px)))
+		for i, c in ipairs(all) do
+			if c[1] == g then
+				return x + (i - 1) % across * (cw + px), y + (i - 1) // across * (ch + py), cw, ch, s * u
+			end
+		end
+	end
+	local down = list.FillDirection == roblox.Enum.FillDirection.Vertical
+	local at = 0
+	for _, c in ipairs(all) do
+		if c[1] == g then
+			break
+		end
+		local a, b = size(c[1])
+		at += (down and b or a) + list.Padding.Offset * s
+	end
+	return x + (down and 0 or at), y + (down and at or 0), gw, gh, s * u
+end
 prop("GuiObject", "AbsoluteSize", function(g)
+	if TRUE_VIEW.gui and g.Name ~= "Root" then
+		local _, _, w, h = place(g)
+		return V2.new(w, h)
+	end
 	return side(g).absSize or (g.Name == "Root" and VP) or V2.new(200, 100)
 end)
 prop("GuiObject", "AbsolutePosition", function(g)
+	if TRUE_VIEW.gui then
+		local x, y = place(g)
+		return V2.new(x, y)
+	end
 	return side(g).absPos or (g.Name == "Root" and V2.new(0, 0)) or V2.new(100, 100)
 end)
 prop("ScreenGui", "AbsoluteSize", function()

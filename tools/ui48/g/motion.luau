@@ -67,47 +67,109 @@ function K.fade(o, t, wait)
 		end
 	end
 end
--- a ring that runs out from where something happened
+-- ink flies where something was touched, and a ring runs out from it
 function K.burst(parent, px, color, z)
-	local r = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(px, px), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = z or 5, Parent = parent })
-	K.round(r)
-	local st = new("UIStroke", { Color = color or Color3.new(1, 1, 1), Thickness = 3, Parent = r })
-	K.tween(r, 0.42, { Size = UDim2.fromOffset(px * 2.2, px * 2.2) }, Enum.EasingStyle.Quint)
-	K.tween(st, 0.42, { Transparency = 1, Thickness = 0.5 }).Completed:Connect(function()
+	local c = color or WHITE
+	local s = K.art(parent, "splash", UDim2.fromOffset(px * 0.7, px * 0.7), UDim2.fromScale(0.5, 0.5), MID, c, 0.05, z or 5)
+	s.Rotation = os.clock() * 700 % 360
+	K.tween(s, 0.34, { Size = UDim2.fromOffset(px * 2.4, px * 2.4) }, Enum.EasingStyle.Quint)
+	TweenService:Create(s, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.1), { ImageTransparency = 1 }):Play()
+	local r = K.art(parent, "ring", UDim2.fromOffset(px, px), UDim2.fromScale(0.5, 0.5), MID, WHITE, 0.1, z or 5)
+	K.tween(r, 0.44, { Size = UDim2.fromOffset(px * 3, px * 3), Rotation = 150 }, Enum.EasingStyle.Quint)
+	K.tween(r, 0.44, { ImageTransparency = 1 }).Completed:Connect(function()
+		s:Destroy()
 		r:Destroy()
 	end)
 end
-
--- LIFE: a slender bar between two gems. What was just lost stays pale for a moment, then runs after; low, it beats.
-function K.vital(parent, w, h, pos, color, anchor)
-	local tan = rgb(226, 206, 160)
-	local back = new("Frame", { Name = "Vital", BackgroundTransparency = 1, Size = UDim2.fromOffset(w, h), Position = pos, AnchorPoint = anchor or Vector2.zero, Parent = parent })
-	local track = new("Frame", { Name = "Track", BackgroundColor3 = rgb(22, 26, 40), BackgroundTransparency = 0.32, Size = UDim2.new(1, -h, 1, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Parent = back })
-	K.corner(track, 3)
-	local rim = new("UIStroke", { Color = tan, Thickness = 1.2, Transparency = 0.35, Parent = track })
-	local clip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -4, 1, -4), Position = UDim2.fromOffset(2, 2), ClipsDescendants = true, Parent = track })
-	local ghost = new("Frame", { Name = "Ghost", BackgroundColor3 = rgb(255, 238, 206), Size = UDim2.fromScale(0, 1), Parent = clip })
-	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = color, Size = UDim2.fromScale(0, 1), Parent = clip })
-	new("UIGradient", { Color = ColorSequence.new(rgb(176, 186, 214), Color3.new(1, 1, 1)), Parent = fill })
-	local gloss = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.74, Size = UDim2.fromScale(1, 0.42), Parent = fill })
-	local head = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0.34, 0, 1, 0), Position = UDim2.fromScale(1, 0), AnchorPoint = Vector2.new(1, 0), Parent = fill })
-	new("UIGradient", { Transparency = NumberSequence.new(1, 0.55), Parent = head })
-	local spark = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 2, 1, 0), Position = UDim2.fromScale(1, 0), AnchorPoint = Vector2.new(1, 0), Parent = fill })
-	local gems = {}
-	for i = 0, 1 do
-		local d = new("Frame", { Name = "Gem", BackgroundColor3 = rgb(22, 26, 40), Size = UDim2.fromOffset(h + 1, h + 1), Position = UDim2.new(i, i == 0 and h / 2 or -h / 2, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 45, ZIndex = 3, Parent = back })
-		new("UIStroke", { Color = tan, Thickness = 1.4, Parent = d })
-		gems[i + 1] = new("Frame", { BackgroundColor3 = color, Size = UDim2.new(1, -7, 1, -7), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 4, Parent = d })
+-- light runs over it
+function K.shine(o, wait, z)
+	local clip = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, ZIndex = z or 6, Parent = o })
+	local s = K.art(clip, "sheen", UDim2.new(0.8, 0, 1.3, 0), UDim2.fromScale(-0.9, 0.5), Vector2.new(0, 0.5), nil, 0.35)
+	TweenService:Create(s, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 0, false, wait or 0), { Position = UDim2.fromScale(1.3, 0.5) }):Play()
+	task.delay((wait or 0) + 0.6, function()
+		clip:Destroy()
+	end)
+end
+-- THE PAGE TURNS: three strokes of a wide brush cross the screen; while they cover it the page behind them is changed
+local canvas
+local function stage()
+	if not (canvas and canvas.Parent) then
+		canvas = new("ScreenGui", { Name = "Brush", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 80, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
 	end
-	local api = { back = back, fill = fill, value = 0, rim = rim }
-	-- deep at the root, bright towards the point where it ends
+	return canvas
+end
+function K.sweep(back, colors)
+	local g, m = stage(), K.mood
+	for i, c in ipairs(colors or { m.pop, m.main, m.ink }) do
+		local y = ({ 0.14, 0.86, 0.5 })[i]
+		local b = K.art(g, "band", UDim2.fromScale(1.75, i == 3 and 0.74 or 0.66), UDim2.fromScale(back and 2.0 or -1.0, y + (back and -0.12 or 0.12)), MID, c, 0, i)
+		b.Rotation = back and 171 or -9
+		local t = TweenService:Create(b, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, (i - 1) * 0.035), { Position = UDim2.fromScale(0.5, y) })
+		t.Completed:Connect(function()
+			TweenService:Create(b, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, (3 - i) * 0.03), { Position = UDim2.fromScale(back and -1.1 or 2.1, y + (back and 0.12 or -0.12)) }):Play()
+			task.delay(0.4, function()
+				b:Destroy()
+			end)
+		end)
+		t:Play()
+	end
+end
+K.COVER = 0.2 -- seconds until the strokes have closed over the screen
+-- the picture that was touched flies over to its new place
+function K.fly(from, to, wait)
+	local g = stage()
+	local s0, s1 = from.AbsoluteSize, to.AbsoluteSize
+	if s0.X < 4 or s1.X < 4 then
+		return
+	end
+	local function at(o)
+		local p = o.AbsolutePosition + o.AbsoluteSize / 2 - g.AbsolutePosition
+		return UDim2.fromOffset(p.X, p.Y)
+	end
+	local c = from:Clone()
+	for _, k in ipairs(c:GetChildren()) do
+		k:Destroy()
+	end
+	c.AnchorPoint, c.Position, c.Size, c.ZIndex, c.Parent = MID, at(from), UDim2.fromOffset(s0.X, s0.Y), 10, g
+	to.Visible = false
+	K.tween(c, 0.16, { Size = UDim2.fromOffset(s0.X * 1.9, s0.Y * 1.9), Rotation = -12 }, Enum.EasingStyle.Back)
+	task.delay(0.16, function()
+		K.tween(c, 0.34, { Position = at(to), Size = UDim2.fromOffset(s1.X, s1.Y), Rotation = to.Rotation }, Enum.EasingStyle.Quint)
+		task.delay(0.35, function()
+			c:Destroy()
+			to.Visible = true
+			K.pop(to, 0.3, 0, 1.35)
+		end)
+	end)
+end
+
+-- LIFE: one stroke of the brush. What was just lost stays pale for a moment, then runs after; low, it beats.
+function K.vital(parent, w, h, pos, color, anchor)
+	local a = ART.dash
+	local back = new("Frame", { Name = "Vital", BackgroundTransparency = 1, Size = UDim2.fromOffset(w, h), Position = pos, AnchorPoint = anchor or Vector2.zero, Parent = parent })
+	local track = new("Frame", { Name = "Track", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = MID, Parent = back })
+	local rim = K.wear(K.art(track, "dash", UDim2.new(1.04, 14, 1, h * 1.5), UDim2.new(0.5, 6, 0.5, 0), MID, nil, 0.12), "ImageColor3", "ink")
+	local function stroke(c, z)
+		return K.art(track, "dash", UDim2.new(0, 0, 1, h * 0.72), UDim2.new(0, -2, 0.5, 0), Vector2.new(0, 0.5), c, 0, z)
+	end
+	local function cut(o, v, t, wait, style)
+		local goal = { Size = UDim2.new(v, 0, 1, h * 0.72), ImageRectSize = Vector2.new(a[4] * 0.8 * v, a[5]) }
+		if t then
+			TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, wait or 0), goal):Play()
+		else
+			o.Size, o.ImageRectSize = goal.Size, goal.ImageRectSize
+		end
+	end
+	local ghost, fill = stroke(rgb(255, 240, 214), 2), stroke(color, 3)
+	ghost.Name, fill.Name = "Ghost", "Fill"
+	local gloss = new("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 0.6, Size = UDim2.new(1, -h, 0, math.max(2, h * 0.16)), Position = UDim2.new(0, h * 0.4, 0.3, 0), ZIndex = 2, Parent = fill })
+	K.round(gloss)
+	local tip = K.art(fill, "glint", UDim2.fromOffset(h * 2.6, h * 2.6), UDim2.new(1, -h * 0.2, 0.5, 0), MID, nil, 0.1, 3)
+	local api = { back = back, fill = fill, value = 0, rim = rim, track = track }
 	function api.tint(c)
 		if api.color ~= c then
 			api.color = c
-			K.tween(fill, 0.25, { BackgroundColor3 = c })
-			for _, g in ipairs(gems) do
-				K.tween(g, 0.25, { BackgroundColor3 = c })
-			end
+			K.tween(fill, 0.25, { ImageColor3 = c })
 		end
 	end
 	local beat
@@ -119,33 +181,40 @@ function K.vital(parent, w, h, pos, color, anchor)
 		local lost = api.value - v
 		api.value = v
 		if instant then
-			fill.Size, ghost.Size = UDim2.fromScale(v, 1), UDim2.fromScale(v, 1)
+			cut(fill, v)
+			cut(ghost, v)
 			return
 		end
 		if lost > 0 then
-			K.tween(fill, 0.1, { Size = UDim2.fromScale(v, 1) })
-			TweenService:Create(ghost, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.32), { Size = UDim2.fromScale(v, 1) }):Play()
-			if lost > 0.03 then -- a real blow: the bar jolts and its rim flares
-				rim.Color, rim.Transparency, rim.Thickness = Color3.new(1, 1, 1), 0, 2.4
-				K.tween(rim, 0.4, { Color = tan, Transparency = 0.35, Thickness = 1.2 })
-				track.Position = UDim2.new(0.5, 7, 0.5, 1)
-				TweenService:Create(track, TweenInfo.new(0.38, Enum.EasingStyle.Elastic), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
+			cut(fill, v, 0.1)
+			cut(ghost, v, 0.5, 0.32)
+			if lost > 0.03 then -- a real blow: the bar jolts, sparks fly from where it ends now
+				track.Position, track.Rotation = UDim2.new(0.5, 9, 0.5, 2), 1.6
+				TweenService:Create(track, TweenInfo.new(0.42, Enum.EasingStyle.Elastic), { Position = UDim2.fromScale(0.5, 0.5), Rotation = 0 }):Play()
+				local at = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(), Position = UDim2.fromScale(v, 0.5), ZIndex = 5, Parent = track })
+				K.burst(at, h * 1.5, api.color or color)
+				task.delay(0.6, function()
+					at:Destroy()
+				end)
 			end
 		else
-			K.tween(fill, 0.35, { Size = UDim2.fromScale(v, 1) }, Enum.EasingStyle.Quint)
-			K.tween(ghost, 0.35, { Size = UDim2.fromScale(v, 1) }, Enum.EasingStyle.Quint)
+			cut(fill, v, 0.4, 0, Enum.EasingStyle.Quint)
+			cut(ghost, v, 0.4, 0, Enum.EasingStyle.Quint)
+			if lost < -0.03 then
+				K.shine(track)
+			end
 		end
 		local low = v > 0 and v <= 0.3
 		if low and not beat then
-			beat = TweenService:Create(spark, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.new(0, 14, 1, 0), BackgroundTransparency = 0.5 })
+			beat = TweenService:Create(tip, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(h * 5, h * 5), Rotation = 45 })
 			beat:Play()
 		elseif beat and not low then
 			beat:Cancel()
 			beat = nil
-			spark.Size, spark.BackgroundTransparency = UDim2.new(0, 2, 1, 0), 0
+			tip.Size, tip.Rotation = UDim2.fromOffset(h * 2.6, h * 2.6), 0
 		end
 	end
-	-- it opens from its middle
+	-- it is painted from its middle outwards
 	function api.enter()
 		back.Size = UDim2.fromOffset(h * 2, h)
 		K.tween(back, 0.5, { Size = UDim2.fromOffset(w, h) }, Enum.EasingStyle.Quint)
@@ -157,18 +226,18 @@ end
 function K.foe(g, text, color, chief)
 	local name = K.label(g, text, 20, UDim2.new(), UDim2.fromScale(1, 0.56), chief and color or Color3.new(1, 1, 1), nil, 1.4)
 	name.TextScaled = true
-	local h = chief and 9 or 7
-	local back = new("Frame", { Name = "Life", BackgroundColor3 = rgb(22, 26, 40), BackgroundTransparency = 0.3, Size = UDim2.new(0.84, 0, 0, h), Position = UDim2.fromScale(0.5, 0.64), AnchorPoint = Vector2.new(0.5, 0), Parent = g })
+	local h = chief and 11 or 8
+	local back = new("Frame", { Name = "Life", BackgroundColor3 = C.ink, BackgroundTransparency = 0.3, Size = UDim2.new(0.84, 0, 0, h), Position = UDim2.fromScale(0.5, 0.64), AnchorPoint = Vector2.new(0.5, 0), Parent = g })
 	K.corner(back, 3)
-	new("UIStroke", { Color = chief and rgb(236, 210, 150) or rgb(22, 26, 40), Thickness = 1, Transparency = 0.3, Parent = back })
+	new("UIStroke", { Color = chief and rgb(236, 210, 150) or C.ink, Thickness = 1, Transparency = 0.3, Parent = back })
 	local ghost = new("Frame", { BackgroundColor3 = rgb(255, 238, 206), Size = UDim2.new(1, -2, 1, -2), Position = UDim2.fromOffset(1, 1), Parent = back })
 	K.corner(ghost, 2)
-	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = rgb(246, 92, 84), Size = UDim2.new(1, -2, 1, -2), Position = UDim2.fromOffset(1, 1), Parent = back })
+	local fill = new("Frame", { Name = "Fill", BackgroundColor3 = rgb(255, 74, 92), Size = UDim2.new(1, -2, 1, -2), Position = UDim2.fromOffset(1, 1), Parent = back })
 	K.corner(fill, 2)
 	new("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), rgb(206, 190, 200)), Rotation = 90, Parent = fill })
 	if chief then
 		local d = new("Frame", { BackgroundColor3 = color, Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, -4, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 45, ZIndex = 3, Parent = back })
-		new("UIStroke", { Color = rgb(22, 26, 40), Thickness = 1.5, Parent = d })
+		new("UIStroke", { Color = C.ink, Thickness = 1.5, Parent = d })
 	end
 	local api = { back = back, name = name }
 	function api.set(v)

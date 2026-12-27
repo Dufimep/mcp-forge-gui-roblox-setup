@@ -1,23 +1,22 @@
-		-- a round face; the chosen one lies on a paper tag that reaches from the edge
-		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(104, 66), LayoutOrder = i, Parent = grid })
-		local tag = new("Frame", { BackgroundColor3 = C.ivory, Size = UDim2.fromOffset(140, 66), Position = UDim2.fromOffset(-52, 0), Visible = false, Parent = b })
-		K.round(tag)
-		local tip = K.glyph(tag, "star-four", 24, u2(1, 14, 0.5, 0), Vector2.new(0.5, 0.5))
-		local disc = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, Size = UDim2.fromOffset(56, 56), Position = u2(0, 14, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Parent = b })
-		K.round(disc)
-		new("UIGradient", { Color = ColorSequence.new(r.color:Lerp(rgb(70, 74, 98), 0.55), r.color:Lerp(rgb(170, 166, 174), 0.3)), Rotation = 60, Parent = disc })
-		new("UIStroke", { Color = r.color:Lerp(C.slate, 0.25), Thickness = 2.5, Parent = disc })
+		-- a face in a cut-out round; behind the chosen one a stroke of the brush reaches in from the edge
+		local b = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(118, 76), LayoutOrder = i, Parent = grid })
+		local tag = K.art(b, "line", UDim2.fromOffset(170, 84), u2(0, -50, 0.5, 0), Vector2.new(0, 0.5), C.gold, 0, 0)
+		tag.Visible = false
+		K.art(b, "disc", UDim2.fromOffset(71, 72), u2(0, 11, 0.5, 2), Vector2.new(0, 0.5), C.ink)
+		local disc = K.art(b, "disc", UDim2.fromOffset(66, 66), u2(0, 13, 0.5, 0), Vector2.new(0, 0.5))
+		local inner = new("Frame", { BackgroundColor3 = WHITE, ClipsDescendants = true, Size = UDim2.fromScale(0.86, 0.86), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = MID, Parent = disc })
+		K.round(inner)
+		local h, s, v = r.color:ToHSV()
+		new("UIGradient", { Color = ColorSequence.new(Color3.fromHSV(h, s * 0.55, math.min(1, v * 1.15)), Color3.fromHSV((h + 0.03) % 1, math.min(1, s * 1.1), v * 0.7)), Rotation = 70, Parent = inner })
 		local st = tag
-		local v = K.viewport(disc, Assets.Guardians:FindFirstChild(def.looks and def.looks[#def.looks].look or def.id), UDim2.fromOffset(104, 104), u2(0.5, 0, 0, 2), Vector2.new(0.5, 0), { side = 0.35, zoom = 1.02 })
+		local v = K.viewport(inner, Assets.Guardians:FindFirstChild(def.looks and def.looks[#def.looks].look or def.id), UDim2.fromOffset(112, 112), u2(0.5, 0, 0, 1), Vector2.new(0.5, 0), { side = 0.35, zoom = 1.02 })
 		K.round(v.frame)
-		local m, nameL, lock = K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.glyph(b, "lock-simple", 20, u2(0, 72, 1, -2), Vector2.new(1, 1), C.ivory)
+		local m, nameL, lock = K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.label(b, "", 12, u2(0, 0, 0, 0), u2(0, 0, 0, 0)), K.icon(b, "Lock", UDim2.fromOffset(28, 28), u2(0, 88, 1, 0), Vector2.new(1, 1))
 		m.Visible, nameL.Visible = false, false
-		local eq = K.glyph(b, "check", 20, u2(0, 74, 0, 2), Vector2.new(1, 0), rgb(150, 230, 120))
+		local eq = K.icon(b, "Check", UDim2.fromOffset(30, 30), u2(0, 90, 0, 0), Vector2.new(1, 0))
 		tag:GetPropertyChangedSignal("Visible"):Connect(function()
 			if tag.Visible then
-				K.enter(tag, -96, 0, 0.36)
-				K.pop(tip, 0.4, 0.14)
-				K.tween(tip, 0.7, { Rotation = tip.Rotation + 180 }, Enum.EasingStyle.Quint)
-				K.pop(disc, 0.34, 0, 0.7)
+				K.enter(tag, -170, 0, 0.36)
+				K.pop(disc, 0.42, 0, 0.6)
 			end
 		end)
