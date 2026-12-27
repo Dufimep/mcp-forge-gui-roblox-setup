@@ -1,0 +1,221 @@
+# Where the recordings come from
+
+All of them are CC0 1.0 (public domain): free for any game, no credit needed. The OpenGameArt ones were taken from the copies at https://github.com/zuujis-cc0 (licence CC0 in each).
+
+- https://kenney.nl and OpenGameArt authors, taken from https://github.com/ChrisWu132/game-sfx (CC0)
+  - hiss1 = whoosh-4.mp3
+  - hiss2 = whoosh-1.mp3
+  - slam1 = ground_slam-1.mp3
+  - slam3 = ground_slam-3.mp3
+  - slam4 = ground_slam-4.mp3
+  - punch = impactPunch_heavy_001.mp3
+  - b8 = explosionCrunch_003.mp3
+  - b9 = explosionCrunch_001.mp3
+  - arc = electric-1.mp3
+  - storm1 = thunder-1.mp3
+  - jet = thrusterFire_000.mp3
+  - jet2 = thrusterFire_004.mp3
+- https://opengameart.org/content/16-monster-growls
+  - roar6 = monster.11.ogg
+  - roar7 = monster.9.ogg
+  - roar8 = monster.8.ogg
+- https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+  - cut1 = sword.1.ogg
+  - cut2 = sword.10.ogg
+  - cut3 = sword.9.ogg
+  - cut4 = sword.7.ogg
+  - cut5 = sword.8.ogg
+  - cut6 = sword.5.ogg
+  - clash1 = sword_clash.1.ogg
+  - clash2 = sword_clash.10.ogg
+  - clash3 = sword_clash.4.ogg
+  - clash4 = sword_clash.9.ogg
+- https://opengameart.org/content/25-cc0-bang-firework-sfx
+  - bang = bang_05.ogg
+- https://opengameart.org/content/25-sounds-from-avalanche-minigame
+  - roar5 = big_monster_death.ogg
+- https://opengameart.org/content/3-dark-magic-spells
+  - dark1 = fout-01.flac
+  - dark2 = fout-02.flac
+  - dark3 = fout-03.flac
+- https://opengameart.org/content/37-hitspunches
+  - hit1 = hit01.mp3.flac
+  - hit2 = hit05.mp3.flac
+  - hit3 = hit08.mp3.flac
+  - hit4 = hit19.mp3.flac
+  - hit5 = hit24.mp3.flac
+  - hit6 = hit31.mp3.flac
+  - hit7 = hit37.mp3.flac
+  - hit8 = hit03.mp3.flac
+  - hit9 = hit15.mp3.flac
+  - hita = hit17.mp3.flac
+- https://opengameart.org/content/4-space-portal-sounds
+  - warp = 1.mp3
+  - warp2 = 4.mp3
+- https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+  - wat2 = splash_11.ogg
+  - wat3 = splash_07.ogg
+  - wat4 = splash_05.ogg
+  - wat5 = splash_04.ogg
+  - flow = loop_water_02.ogg
+  - bub = loop_bubbles_02.ogg
+- https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds
+  - snap1 = wet_towel_on_body-37.flac
+  - snap2 = wet_towel_on_body-29.flac
+  - snap3 = wet_towel_on_body-33.flac
+  - snap4 = wet_towel_on_body-13.flac
+  - snap5 = wet_towel_on_body-12.flac
+- https://opengameart.org/content/5-break-crunch-impacts
+  - crunch = impactcrunch04.mp3.flac
+  - crunch2 = impactcrunch05.mp3.flac
+- https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  - gls1 = bfh1_glass_breaking_03.ogg
+  - gls2 = bfh1_glass_breaking_04.ogg
+  - rock1 = bfh1_rock_breaking_01.ogg
+  - rock2 = bfh1_rock_falling_01.ogg
+  - rock3 = bfh1_rock_falling_03.ogg
+  - rock4 = bfh1_rock_falling_02.ogg
+- https://opengameart.org/content/80-cc0-creature-sfx
+  - grunt = grunt_01.ogg
+  - grunt2 = troll_01.ogg
+- https://opengameart.org/content/action-gameshmup-sfx-pack
+  - b1 = BigShot2.wav
+  - b2 = BigShot3.wav
+  - b3 = BigShot1.wav
+  - big1 = Explosion2.wav
+  - big2 = Explosion4.wav
+  - big3 = Explosion3.wav
+  - beam3 = LaserBeam3.wav
+- https://opengameart.org/content/air-whoosh
+  - gale = whoosh2_0.wav
+  - gale2 = whoosh2_0.wav
+- https://opengameart.org/content/cannon-hit
+  - canon = cannon_hit_0.ogg
+- https://opengameart.org/content/cannon-hit-cannon
+  - canon2 = cannon_hit_cannon_0.ogg
+- https://opengameart.org/content/cannon-hit-wall
+  - canon3 = cannon_hit_wall_0.ogg
+- https://opengameart.org/content/cc0-deep-monster-roar
+  - roar1 = monster_roar.wav
+- https://opengameart.org/content/chunky-explosion
+  - chunky = Chunky_Explosion.mp3
+- https://opengameart.org/content/cugzilia-sound-effects-wip
+  - kraken = krakenexplosion.wav
+- https://opengameart.org/content/deep-bone-crackbreak-sfx
+  - bone1 = Deep_Break_1.wav
+  - bone2 = Deep_Break_8.wav
+- https://opengameart.org/content/doomsday-laser-cannon-sound-effect
+  - doom = doomsday_laser_cannon_short.wav
+- https://opengameart.org/content/dragon-flap-0
+  - flap = dragonflap.wav
+- https://opengameart.org/content/earth-element-magic-spell
+  - earth = Earth_Element_Magic_Spell_0.flac
+- https://opengameart.org/content/earthquake-and-open-sesame
+  - quake = shake.flac
+- https://opengameart.org/content/electricity-game-sound-pack
+  - low4 = deathboom.wav
+  - zap1 = teleport_1.wav
+  - zap2 = groundhit.wav
+  - zap3 = death_1.wav
+  - crackle = crackleelectricityloop.wav
+  - beam2 = turbo.wav
+  - load = chargestart.wav
+- https://opengameart.org/content/energy-drain
+  - drain = qubodup-PowerDrain.flac
+- https://opengameart.org/content/explosion-0
+  - blast = explosion.wav
+- https://opengameart.org/content/explosion-somewhere-far
+  - far = explosion_somewhere_far.mp3
+- https://opengameart.org/content/fire-crackling
+  - burn = fire-1_0.ogg
+- https://opengameart.org/content/fire-staff-sound-effects
+  - air1 = LEGIT_FIR_Fire_Staff_6-Audio.wav
+  - air2 = LEGIT_FIR_Fire_Staff_7-Audio.wav
+  - air3 = LEGIT_FIR_Fire_Staff_11-Audio.wav
+  - air4 = LEGIT_FIR_Fire_Staff_8-Audio.wav
+  - airx = LEGIT_FIR_Fire_Staff_20-Audio.wav
+  - airy = LEGIT_FIR_Fire_Staff_3-Audio.wav
+  - airz = LEGIT_FIR_Fire_Staff_18-Audio.wav
+  - flame = LEGIT_FIR_Fire_Staff_21-Audio.wav
+- https://opengameart.org/content/fireball-1
+  - ball = 105016__julien-matthey__jm-fx-fireball-01.wav
+- https://opengameart.org/content/freeze-spell-0
+  - ice1 = freeze.wav
+- https://opengameart.org/content/horror-hit-soundpack-1
+  - cine1 = Mid_15.wav
+  - cine2 = Mid_16.wav
+  - cine3 = Mid_2.wav
+  - cine4 = Mid_3.wav
+  - cine5 = Mid_8.wav
+  - low1 = Very_Bassy_1.wav
+  - low2 = Very_Bassy_4.wav
+  - low3 = Bassy_4.wav
+- https://opengameart.org/content/ice-breakingshattering
+  - ice4 = LedasLuzta33.ogg
+  - ice5 = LedasLuzta5.ogg
+- https://opengameart.org/content/ice-spells
+  - ice2 = coldsnap.wav
+  - ice3 = ice.wav
+- https://opengameart.org/content/impact
+  - meat = qubodupImpactMeat02.flac
+  - wood = qubodupImpactWood.flac
+- https://opengameart.org/content/laser-beam
+  - beam = laserbeam.wav
+- https://opengameart.org/content/mechanical-explosion
+  - mech = mechanical_explosion.wav
+- https://opengameart.org/content/metal-clang-explosions-zing
+  - fuzz = explosion-fuzzy1.wav
+- https://opengameart.org/content/missile-sound
+  - missile = missile.wav
+- https://opengameart.org/content/monster-sound-effects-pack
+  - roar3 = monster-10.wav
+  - roar4 = monster-8.wav
+- https://opengameart.org/content/monster-sound-pack-volume-1
+  - roar2 = Monster-2.wav
+- https://opengameart.org/content/rocket-launch
+  - rocket = launch.wav
+- https://opengameart.org/content/sand-spell
+  - sand = sand-spell.flac
+- https://opengameart.org/content/sound-effects-pack
+  - rumble = earthquake.wav
+- https://opengameart.org/content/sound-effects-pack-2
+  - b4 = Explosion_6_-_Sound_effects_Pack_2.wav
+  - b5 = Explosion_4_-_Sound_effects_Pack_2.wav
+  - b6 = Explosion_7_-_Sound_effects_Pack_2.wav
+  - b7 = Explosion_10_-_Sound_effects_Pack_2.wav
+  - blast2 = Explosion_3_-_Sound_effects_Pack_2.wav
+- https://opengameart.org/content/space-winds
+  - wind = space-wind_0.mp3
+- https://opengameart.org/content/spell-sounds
+  - arc2 = electricspell.ogg
+  - storm2 = electricspell2.ogg
+  - tele = teleport.ogg
+- https://opengameart.org/content/superpowers-assets-sound-effects
+  - sup = explosion-1.ogg
+- https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+  - sw1 = swosh-16.flac
+  - sw2 = swosh-19.flac
+  - sw3 = swosh-15.flac
+  - sw4 = swosh-26.flac
+  - sw5 = swosh-22.flac
+  - sw6 = swosh-20.flac
+  - sw7 = swosh-11.flac
+  - swb1 = swosh-24.flac
+  - swb2 = swosh-37.flac
+  - swb3 = swosh-39.flac
+  - swb4 = swosh-33.flac
+- https://opengameart.org/content/synthesized-fire-sound-effect
+  - fire = fire_sound_effect_0.mp3
+- https://opengameart.org/content/thwack-sounds
+  - thw = thwack-07.wav
+  - thw2 = thwack-10.wav
+- https://opengameart.org/content/tiny-naval-battle-sounds-set
+  - naval = WaterSurfaceExplosion02.wav
+  - naval2 = WaterSurfaceExplosion01.wav
+  - wat1 = Splash.wav
+- https://opengameart.org/content/war-on-water-sndfx
+  - ship = boatexplode.ogg
+- https://opengameart.org/content/wind-hit-time-morph
+  - mega1 = qubodup-megaswosh1.wav
+  - mega2 = qubodup-megaswosh2.wav
+  - slomo = qubodup-slomo1.wav

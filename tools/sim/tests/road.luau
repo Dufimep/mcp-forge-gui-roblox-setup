@@ -1,0 +1,63 @@
+-- the long road: trials, Bond, Rank, seasons, weekly events, World Tiers
+local Duel, St, LiveS, Loot = require(root.Services.DuelService), require(root.Services.StageService), require(root.Services.LiveService), require(root.Services.LootService)
+local Live, Up, Menus = require(root.Shared.Live), require(root.Shared.Updates), require(root.Client.Menus)
+local d = Data.Get(me) local part = SimArgs[2] or "trial"
+local ends Sim.remotes.Fx.OnClientEvent:Connect(function(k, ...) if k == "DuelEnd" then ends = table.pack(...) end end)
+local function hrp() return me.Character.HumanoidRootPart end
+local function untilState(st, max) local t = 0 while t < max do local m = Duel.Match(me) if (m and m.state or "none") == st then return true end Sim.run(0.1) t += 0.1 end return false end
+local function duelTo(won) ends = nil untilState("fight", 9) local m = Duel.Match(me) local foe = m.sides[2] m.sides[won and 1 or 2].wins = 1 if won then foe.hp = 1 for _ = 1, 40 do if ends then break end hrp().CFrame = CFrame.lookAt(foe.pos + Vector3.new(0, 3, 5), foe.pos + Vector3.new(0, 3, 0)) require(root.Client.Combat).Use("M1") Sim.run(0.25) end else m.sides[1].hp = 1 for _ = 1, 200 do if ends then break end Sim.run(0.25) end end Sim.run(0.4) return ends and ends[4] end
+if part == "trial" then
+	d.coins, d.souls, d.guardianTier, d.guardian = 1e9, 200, 2, "jade" Sim.run(0.5)
+	check("closed before its island", req("DuelTrial", "tide") == false and req("BuyGuardian", "tide") == false) d.bestStage = 6 Sim.run(0.5)
+	local ok, why = req("BuyGuardian", "tide") check("no purchase without the trial", ok == false and d.guardianTier == 2, why) check("only the next one", req("DuelTrial", "frost") == false) check("junk", req("DuelTrial", 5) == false and req("DuelTrial", "zzz") == false and req("DuelTrial") == false and req("DuelTrial", "monk") == false)
+	Menus.Open("Guardians") Sim.run(0.5) Menus.Close() Sim.run(0.3)
+	check("the trial begins", req("DuelTrial", "tide") ~= false) Sim.run(0.5) check("against its Echo", Duel.Match(me).sides[2].guardian == "tide" and Duel.Match(me).sides[1].resolve == 0)
+	local r = duelTo(false) check("lost: you learn from it", r and not r.won and math.abs((r.resolve or 0) - 0.08) < 1e-6 and d.trialLoss.n == 1 and not d.trials.tide, r and r.resolve) check("again, stronger", req("DuelAgain") ~= false) Sim.run(0.5) check("  8%", math.abs(Duel.Match(me).sides[1].resolve - 0.08) < 1e-6)
+	r = duelTo(true) check("won", r and r.won and r.trial == "tide" and d.trials.tide == true and d.trialLoss.n == 0) req("DuelLeave") Sim.run(1.5) check("home, its window open", Menus.current and Menus.current.name == "Guardians") Menus.Close() Sim.run(0.5)
+	check("now it can be yours", req("BuyGuardian", "tide") ~= false and d.guardian == "tide" and d.guardianTier == 3) check("not twice", req("DuelTrial", "tide") == false)
+	-- giving up teaches nothing, helpers count for nothing
+	req("DuelTrial", "ember") untilState("fight", 9) req("DuelLeave") Sim.run(1) check("walking out teaches nothing", d.trialLoss.n == 0) adm("god") req("DuelTrial", "ember") duelTo(true) check("admin helpers win no trial", not d.trials.ember) req("DuelLeave") adm("god") Sim.run(1)
+	-- relic guardians
+	d.bestStage, d.relics, d.coins = 24, 9999, 1e13 Sim.run(1) ok, why = req("BuyRelic", "g_asura") check("a relic guardian has a trial too", ok == false and not d.relicGuardians.asura, why) check("  open at once", req("DuelTrial", "asura") ~= false) duelTo(true) check("  won out of order, the ladder stays", d.trials.asura and d.duel.echo == 0, d.duel.echo) req("DuelLeave") Sim.run(1.5) Menus.Close() check("  and bought", req("BuyRelic", "g_asura") ~= false and d.relicGuardians.asura)
+	-- a save that already beat the ladder needs no trial again
+	d.duel.echo = 6 check("beaten Echoes count as trials", F.trialDone(d, C.Guardians[4]) and not F.trialDone(d, C.Guardians[7]))
+elseif part == "grow" then
+	-- Bond and Rank
+	d.guardian, d.guardianTier, d.coins, d.souls = "tide", 3, 1e9, 99 Sim.run(0.3) local mult = F.breakdown(d, 1).total
+	check("two steps without Bond", req("Awaken", "tide") ~= false and req("Awaken", "tide") ~= false) local ok, why = req("Awaken", "tide") check("the third wants Bond 2", ok == false and F.awakenLevel(d, "tide") == 2, why)
+	Up.force = "hunt" LiveS.Deed(me, "kills", F.bondNeed(1)) check("Bond 2", F.bond(d, "tide") == 2 and d.bond.jade == nil, F.bond(d, "tide")) Sim.run(0.5) check("  then it goes on", req("Awaken", "tide") ~= false) Up.force = "bond" LiveS.Deed(me, "kills", math.ceil(F.bondNeed(2) / 2)) check("festival week: twice the Bond", F.bond(d, "tide") == 3)
+	LiveS.Deed(me, "kills", 1e5) check("stops at the cap", F.bond(d, "tide") == F.bondCap(d) and F.bondCap(d) == 20, F.bond(d, "tide")) check("Bond makes you stronger", F.breakdown(d, 1).bond > 1.37 and F.breakdown(d, 1).total > mult)
+	local rank = d.rank check("Rank rose", rank > 20, rank) local s0 = d.souls Sim.run(1.2) d.xp, d.level = 1e9, 200 check("a rebirth leaves Rank and Bond alone", req("Rebirth") ~= false and d.rank == rank and F.bond(d, "tide") == 20)
+	dbg("demote") d.guardian = "celestial" LiveS.Deed(me, "kills", 50) check("no Bond with a guardian you don't own", d.bond.celestial == nil) d.guardian = "tide"
+	-- the season
+	local season = Live.Season(Sim.os.time()) check("a season is on", d.season.n == season.n and season.ends > Sim.os.time(), season.name) d.season.points, d.season.got = 0, 0 for i = 1, 12 do d.season.points += Live.Need(i) end Sim.run(1.2)
+	Menus.Open("Season", 1) Sim.run(0.5) Menus.current.pick(2) Sim.run(0.3) Menus.current.pick(3) Sim.run(0.3) check("news seen", d.seen == Up.Version) Menus.Close() Sim.run(0.4)
+	local coins, relics = d.coins, d.relics check("ten rewards at once", req("ClaimSeason") ~= false and d.season.got == 10 and d.coins > coins and d.relics > relics, d.season.got) check("then the last two", req("ClaimSeason") ~= false and d.season.got == 12) check("no more", req("ClaimSeason") == false and d.season.got == 12)
+	for i = 13, 50 do d.season.points += Live.Need(i) end LiveS.Deed(me, "kills", 5000) check("champion once", d.season.won == 1 and F.hasTitle(d, C.TitleById.seasoned)) LiveS.Deed(me, "kills", 5000) check("  only once a season", d.season.won == 1)
+	-- the next season comes by itself and pays what was left lying
+	local old, souls = d.season.n, d.souls Sim.skip(57 * 86400) LiveS.Deed(me, "kills", 1) check("the next season", d.season.n == old + 1 and d.season.got == 0 and d.season.points <= 2 and d.season.won == 1, d.season.n .. " " .. Live.Season(Sim.os.time()).name) check("  open rewards were paid", d.souls > souls)
+	-- calendar
+	local seen = {} Up.force = nil for w = 0, #Up.Events - 1 do seen[Live.Event(Sim.os.time() + w * 604800).id] = true end local n = 0 for _ in seen do n += 1 end check("every event has its week", n == #Up.Events, n) check("server and client agree", LiveS.Event().id == Live.Event(State.Now()).id, LiveS.Event().id) local t = 1766966400 check("weeks begin on Monday", Live.Week(t) == Live.Week(t - 1) + 1 and Live.WeekEnds(t) == t + 604800 and not Live.Weekend(t) and Live.Weekend(t - 1)) Up.force = "bond"
+	local sum = 0 for i = 1, 60 do local r = Live.Reward(i) if not (r.text and #r.text > 0 and (r.scale or r.dust or r.relics or r.seals or r.souls or r.talisman or r.potion or r.pearls)) then sum += 1 end end check("every step pays something", sum == 0)
+	for i = 1, 90 do local g = C.Goal(i) if not (g.text and g.need[2] > 0 and (g.relics or g.seals or g.souls or g.talisman or g.scale or g.dust or g.pearls)) then sum += 1 end end check("goals never end", sum == 0) d.goal = #C.Goals + 2 d.stats.elites = 1e6 Sim.run(1.2) check("  and pay", req("ClaimGoal") ~= false and d.goal == #C.Goals + 3)
+elseif part == "world" then
+	d.bestStage, d.guardianTier = #C.Stages - 1, 5 adm("god") adm("chi", 1e30) Sim.run(1) check("one world so far", req("SetWorld", 2) == false and F.worldMax(d) == 1)
+	local function clearAll(limit) for _ = 1, limit or 900 do local run = St.RunOf(me) if not run then return false end if run.state == "cleared" then return true end local e = St.Targets(me)[1] if e then me.Character:PivotTo(CFrame.new(e.pos.X, run.center.Y + 4, e.pos.Z + 5)) Sim.mouse() Sim.run(0.25) Sim.mouse(true) else Sim.run(0.25) end if d.chi < 1e29 then adm("chi", 1e30) end end return false end
+	St.AdminStart(me, #C.Stages) Sim.run(0.5) check("the last island falls", clearAll()) Sim.run(0.5) check("World Tier 2 opens", d.world.max == 2 and d.world.tier == 2 and d.bestStage == #C.Stages, d.world.max) check("Chi x3", F.breakdown(d, 1).world == 3)
+	req("Travel", 0) Sim.run(1.5) check("realms close again", not F.zoneUnlocked(d, 2) and req("Travel", 2) == false) check("  but not in the first world", req("SetWorld", 1) ~= false and F.zoneUnlocked(d, #C.Zones)) check("junk", req("SetWorld", 3) == false and req("SetWorld", 0) == false and req("SetWorld", 1.5) == false and req("SetWorld", "x") == false and d.world.tier == 1) req("SetWorld", 2) Sim.run(1.2)
+	Menus.Open("Realms") Sim.run(0.5) Menus.Close() Sim.run(0.3)
+	local rec = F.stageRec(2, 1) check("harder than the last island", rec > C.Stages[#C.Stages].rec and F.stageCoins(2, 1) > C.Stages[#C.Stages].coins) local last, okUp = 0, true for t = 1, 12 do for i = 1, #C.Stages do local r = F.stageRec(t, i) okUp = okUp and r > last last = r end end check("always upwards", okUp)
+	for z = 1, #C.Zones do adm("chi", 1e31) St.AdminStart(me, z * 3) Sim.run(0.5) local run = St.RunOf(me) check("realm " .. z .. " in World Tier 2", run.world == 2 and math.abs(run.rec / F.stageRec(2, z * 3) - 1) < 1e-9 and run.power == z * 3 + #C.Stages, run.rec) if z == 2 then check("  no change of world inside a run", req("SetWorld", 1) == false) end check("  its boss falls", clearAll()) Sim.run(0.4) if z < #C.Zones then check("  the next realm opens", d.world.bosses["z" .. z] == true and F.zoneUnlocked(d, z + 1) and d.world.max == 2) end end
+	check("World Tier 3", d.world.max == 3 and next(d.world.bosses) == nil and d.world.tier == 3 and F.bondCap(d) == 40, d.world.max) req("Travel", 0) Sim.run(1)
+	-- an old save that had finished everything
+	local Http = game:GetService("HttpService") Sim.disk.GuardianRising_Profiles_v1.u_9003 = Http:JSONEncode({ data = { bestStage = #C.Stages, chi = 1e14, rebirths = 28, guardianTier = 12, guardian = "celestial", duel = { echo = 3 } } }) local old = Sim.make("Old", 9003) Sim.join(old, Vector3.new(10, 4, 34)) Sim.run(2) local o = Data.Get(old) check("a finished save goes on in World Tier 2", o.world.max == 2 and o.rank == 1 and o.duel.echo == 3 and o.guardianTier == 12 and o.season.n >= 1)
+	-- an event made from the how-to: points counts for the season and the Rank
+	do local t = 0 while Live.Weekend(Sim.os.time()) and t < 4 do Sim.skip(86400) t += 1 end Sim.run(0.5) local function worth() local x = d.season.points LiveS.Deed(me, "bosses", 1) return d.season.points - x end local plain = worth() table.insert(Up.Events, { id = "mine", name = "Mine", text = "x", c = Color3.new(1, 1, 1), icon = "star", points = 2 }) Up.force = "mine" local twice = worth() Up.force = "bond" table.remove(Up.Events) check("an event of one's own works", plain == 15 and twice == 30, plain .. " " .. twice) end
+	-- the admin panel's own buttons, and what it refuses
+	req("Travel", 0) Sim.run(1.5) local r0, m0, p0, b0 = d.rank, d.world.max, d.season.points, d.bond[d.guardian] and d.bond[d.guardian].l or 1
+	Menus.Open("Admin") Sim.run(0.6) for i = 1, 6 do Menus.current.pick(i) Sim.run(0.3) end local w = Menus.windows.Admin local hit = 0 for i = 1, 4 do local f = w.frame:FindFirstChild("Road" .. i, true) check("admin button " .. i, f ~= nil) end Menus.Close()
+	adm("road", "rank 5") Sim.run(1) check("  +5 Rank", d.rank == r0 + 5, r0 .. " > " .. d.rank) adm("road", "bond 5") Sim.run(1) check("  +5 Bond", d.bond[d.guardian].l == math.min(F.bondCap(d), b0 + 5), b0 .. " > " .. d.bond[d.guardian].l) adm("road", "season 1000") Sim.run(1) check("  season points", d.season.points >= p0 + 1000) adm("road", "world 1") Sim.run(1) check("  next World Tier", d.world.max == m0 + 1 and d.boosted == true, d.world.max)
+	local was = d.rank for _, bad in { "rank 51", "rank -5", "rank 1.5", "rank", "world 2", "souls 5", "", 5, {} } do adm("road", bad) Sim.run(0.3) end check("  nonsense is refused", d.rank == was and d.world.max == m0 + 1)
+	local tag = me.Character.Head:FindFirstChild("TitleTag") local text = "" if tag then for _, l in tag:GetChildren() do text ..= l.Text .. "|" end end check("the Rank stands over the head", string.find(text, "Rank " .. d.rank, 1, true) ~= nil and string.find(text, "World", 1, true) ~= nil, text)
+end
+finish("road " .. part)

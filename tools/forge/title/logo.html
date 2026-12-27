@@ -1,0 +1,15 @@
+<!doctype html><style>@font-face{font-family:Cd;font-weight:900;src:url(font/cinzel-decorative-latin-900-normal.woff2)}@font-face{font-family:Cz;font-weight:900;src:url(font/cinzel-latin-900-normal.woff2)}</style><canvas id=c></canvas><script>
+const C=document.getElementById('c'),g=C.getContext('2d');
+function gold(y0,y1){const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#fffbe6');q.addColorStop(.30,'#ffd879');q.addColorStop(.47,'#f3a93a');q.addColorStop(.5,'#fff3c4');q.addColorStop(.62,'#f7b94c');q.addColorStop(1,'#a5500f');return q}
+function line(s,cx,cy,px,sp,mode){g.save();g.translate(cx,cy);g.font='900 '+px+'px Cd';g.letterSpacing=sp+'px';g.textAlign='left';g.textBaseline='middle';const w=g.measureText(s).width-sp,X=-w/2;g.lineJoin='round';
+ if(mode=='white'){g.fillStyle='#fff';g.fillText(s,X,0);g.restore();return w}
+ g.shadowColor='rgba(20,4,30,.95)';g.shadowBlur=px*.16;g.shadowOffsetY=px*.05;g.strokeStyle='#1c0720';g.lineWidth=px*.135;g.strokeText(s,X,0);g.strokeText(s,X,0);g.shadowOffsetY=0;
+ g.shadowBlur=0;g.strokeStyle='#6b2a10';g.lineWidth=px*.062;g.strokeText(s,X,px*.018);g.strokeStyle='#ffcf70';g.lineWidth=px*.03;g.strokeText(s,X,-px*.004);
+ g.fillStyle=gold(-px*.40,px*.38);g.fillText(s,X,0);
+ // upper edges catch the light, lower ones fall away
+ g.save();g.globalCompositeOperation='source-atop';g.restore();g.strokeStyle='rgba(255,252,230,.85)';g.lineWidth=px*.007;g.strokeText(s,X,-px*.004);g.restore();return w}
+function orn(cx,cy,w,mode){g.save();g.translate(cx,cy);const f=mode=='white'?'#fff':'#ffd37a';for(const s of[-1,1]){g.save();g.scale(s,1);if(mode!='white'){g.shadowColor='rgba(20,4,30,.9)';g.shadowBlur=14}g.fillStyle=f;g.beginPath();g.moveTo(26,-3);g.lineTo(w,-.6);g.lineTo(w,.6);g.lineTo(26,3);g.fill();g.beginPath();g.moveTo(26,0);g.lineTo(40,-9);g.lineTo(58,0);g.lineTo(40,9);g.fill();g.restore()}
+ if(mode!='white'){g.shadowColor='rgba(255,120,20,.9)';g.shadowBlur=24}g.fillStyle=mode=='white'?'#fff':'#fff0c0';for(let i=0;i<8;i++){g.rotate(Math.PI/4);const l=i%2?22:13;g.beginPath();g.moveTo(-4,0);g.lineTo(0,-l);g.lineTo(4,0);g.fill()}g.restore()}
+window.draw=(kind,mode)=>{const two=kind=='two';C.width=1800;C.height=660;g.clearRect(0,0,C.width,C.height);const cx=C.width/2;if(two){line('GUARDIAN',cx,180,232,6,mode);line('RISING',cx,408,232,26,mode);orn(cx,592,470,mode)}else{line('GUARDIAN  RISING',cx,150,196,4,mode);orn(cx,300,620,mode)}};
+window.ready=Promise.all([document.fonts.load('900 100px Cd')]);
+</script>

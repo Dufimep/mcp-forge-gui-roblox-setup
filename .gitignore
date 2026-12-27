@@ -1,0 +1,12 @@
+# rahasia
+.env*
+*.key
+*.pem
+# hasil build dan cache (dibuat ulang dengan: python3 tools/place.py)
+*.rbxl
+__pycache__/
+*.pyc
+node_modules/
+tools/.pushed.json
+# lebih dari 100 MB, ditolak GitHub; film yang sama ada di trailer/Guardian_Rising_Trailer_HP.mp4
+trailer/Guardian_Rising_Trailer.mp4

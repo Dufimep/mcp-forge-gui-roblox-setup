@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const R='/tmp/claude-0/s/451803826324/scratchpad/tr';
+(async()=>{const C=JSON.parse(fs.readFileSync(R+'/cut60.json'));const [,,O,only]=process.argv;
+const ty={'.html':'text/html','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};const srv=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:'+srv.address().port+'/over60.html');await p.evaluate(()=>init(false));await p.evaluate(([B,U])=>setWords(B,U),[C.big,C.sub]);fs.mkdirSync(R+'/'+O,{recursive:true});let n=0;const t0=Date.now();
+const L=only?only.split(',').map(x=>Math.round(+x*24)):[...Array(Math.round(49.5*24)).keys()];
+for(const i of L){const t=i/24;const c=C.cut.filter(c=>Math.round(c[0]*24)<=i).pop();const tp=c[3]+(i-Math.round(c[0]*24))/24;const d=await p.evaluate(([a,b])=>{drawShort(a,b);return document.getElementById('c').toDataURL('image/png')},[tp,t]);fs.writeFileSync(R+'/'+O+'/'+String(i).padStart(5,'0')+'.png',Buffer.from(d.slice(d.indexOf(',')+1),'base64'));n++}
+console.log(n,'pictures',((Date.now()-t0)/1000).toFixed(1),'s');await b.close();srv.close()})();
