@@ -498,35 +498,6 @@ local function buildGuide()
 	end
 end
 
--- The road, always in sight -----------------------------------------------------------------------------------------------------
-local function buildRoad()
-	local f = new("TextButton", { Name = "Road", Text = "", AutoButtonColor = false, BackgroundColor3 = C.deep, BackgroundTransparency = 0.12, Size = UDim2.fromOffset(330, 30), Position = UDim2.fromOffset(0, 42), Visible = false, Parent = Hud.ui.topF })
-	K.corner(f, 12)
-	K.stroke(f, C.ink, 2.5)
-	ui.road = f
-	ui.roadFill = new("Frame", { BackgroundColor3 = C.purple, Size = u2(0, 0, 1, -8), Position = UDim2.fromOffset(4, 4), Parent = f })
-	K.corner(ui.roadFill, 8)
-	ui.roadL = K.label(f, "", 16, u2(0, 0, 0, 0), u2(1, 0, 1, 0), nil, nil, 2)
-	ui.roadL.ZIndex = 2
-	K.press(f, function()
-		State.Emit("OpenMenu", "Guide")
-	end)
-end
-local function road()
-	local d = State.data
-	if not d then
-		return
-	end
-	local a, b = Tutorial.Road(d)
-	local on = a < b and not State.guided and State.stage == nil and not Hud.ui.voteRow.Visible and not me:GetAttribute("InTitan") and not me:GetAttribute("InDuel") and not me:GetAttribute("Watching")
-	ui.road.Visible = false
-	if on and ui.roadAt ~= a then
-		ui.roadAt = a
-		ui.roadL.Text = "VOID THRONE   " .. a .. " / " .. b
-		ui.roadFill.Size = u2(math.max(0.03, a / b), -8, 1, -8)
-	end
-end
-
 -- The way in -------------------------------------------------------------------------------------------------------------------
 local function calm() -- nothing else is going on
 	return not State.casting and not State.showing and not State.stage and not State.forging and not me:GetAttribute("InTitan") and not me:GetAttribute("InDuel") and not me:GetAttribute("Watching")
@@ -603,7 +574,6 @@ end
 function Coach.Start()
 	build()
 	buildGuide()
-	buildRoad()
 	ui.low = touch and 88 or 92 -- in the lobby the bubble hangs under the bar of the world boss
 	local met = false
 	State.On("Full", function(d)
@@ -611,7 +581,6 @@ function Coach.Start()
 			met = true
 			welcome(d)
 		end
-		road()
 	end)
 	State.On("Fx:IsleBegin", function()
 		isle(true)
@@ -775,7 +744,6 @@ function Coach.Start()
 			return
 		end
 		acc = 0
-		road()
 		-- over an open window only the ring speaks
 		local away = Menus.current ~= nil
 		if away ~= ui.away then

@@ -426,9 +426,9 @@ M("ParticleEmitter", "Clear", function() end)
 -- sounds keep time on the simulator's clock: enough to check what would be heard and when
 local snd = { clock = function() return 0 end, length = function(i) -- the own file is there, except for the two tests that bring it in themselves
 	if i and not string.find(process.args[1], "^sound") then
-		return string.find(i.SoundId, "98741079359483") and 388.39 or string.find(i.SoundId, "77408451737265") and 109.62 or 240
+		return string.find(i.SoundId, "98741079359483") and 388.39 or string.find(i.SoundId, "77408451737265") and 109.62 or string.find(i.SoundId, "116257763989236") and 3.75 or 240
 	end
-	return 240
+	return i and string.find(i.SoundId, "116257763989236") and 3.75 or 240
 end, log = {} }
 local function sndPos(i)
 	local s = side(i)

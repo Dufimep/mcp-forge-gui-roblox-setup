@@ -426,9 +426,7 @@ local LIVING = {}
 for _, k in ipairs({ "lion", "lion2", "wolf", "creature", "throat", "screech", "hiss", "snarl", "whale", "wings", "thunder", "splash", "splash2", "plunge", "slosh", "bubbles", "fire1", "fire2", "fire3", "fireball", "gas", "boulders", "bigrocks", "quake" }) do
 	LIVING[k] = true
 end
-S.Own = false
 function S.Adopt(id, pack)
-	S.Own = true
 	for name, clip in pairs(pack.clips) do
 		S.Lib["own:" .. name] = { id, clip[2], clip[1] }
 		local mix = { { "own:" .. name, 1, 1, big = clip[3] } }

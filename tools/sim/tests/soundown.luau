@@ -1,10 +1,11 @@
 -- the game's own sound file: a wrong one is refused, the right one takes over; every clip stays inside its own seconds
 local SS = game:GetService("SoundService") local Sound = require(root.Client.Sound) local Book = require(root.Shared.Sounds) local Pack = require(root.Shared.SoundPack) local U = require(root.Shared.Updates)
+local function own() return string.sub(Book.Fx.st_ember[1][1], 1, 4) == "own:" end
 local folder = game:GetService("ReplicatedStorage").Assets.Sounds local snd = Host.snd
 local ID, OWN = 4242, "rbxassetid://4242"
 local LEN = {} for _, r in Book.Lib do LEN[type(r[1]) == "number" and "rbxassetid://" .. string.format("%.0f", r[1]) or "rbxasset://sounds/" .. r[1]] = r[2] end
-local long = 12 snd.clock = Sim.os.clock snd.length = function(i) return i.SoundId == OWN and long or LEN[i.SoundId] or 40 end
-check("until the file is here the library mixes play", Book.Own == false)
+local long = 12 snd.clock = Sim.os.clock snd.length = function(i) return i.SoundId == OWN and long or LEN[i.SoundId] or string.find(i.SoundId, "116257763989236") and 3.75 or 40 end
+check("until the file is here the library mixes play", not own())
 local want = { "st_", "fin_", "ulti_" } local miss = {} for _, g in C.Guardians do if not g.own then for _, w in want do if not Book.Fx[w .. g.id] or not Pack.clips[w .. g.id] then table.insert(miss, w .. g.id) end end end end
 -- the owner's guardian borrows: whatever it names has to be there
 for _, f in require(root.Shared.Varekh).Forms do for _, w in want do if not Book.Fx[w .. f.voice] or not Pack.clips[w .. f.voice] then table.insert(miss, w .. f.voice) end end end
@@ -17,8 +18,8 @@ local ok = true for i = 2, #list do if list[i][2] - list[i - 1][3] < 0.15 then o
 check("clips keep their distance, the file is short enough for Roblox", ok and list[#list][3] < Pack.seconds and Pack.seconds < 415, #list .. " clips, " .. Pack.seconds .. " s")
 -- a wrong file, then the right one
 local function start() folder:SetAttribute("File", ID) Sound.Start() Sim.run(3) end
-start() check("a file of another length is refused", Book.Own == false)
-long = Pack.seconds start() check("the right file is taken into use", Book.Own == true)
+start() check("a file of another length is refused", not own())
+long = Pack.seconds start() check("the right file is taken into use", own())
 local bad, n, most = {}, 0, 0
 local part, parts = string.match(SimArgs[2] or "1/1", "(%d+)/(%d+)") -- a share of the clips, so that several can run at once
 for at, x in list do local name = x[1]

@@ -1,16 +1,17 @@
 -- the second sound file: Forgotten Salvation, his works and his voice. Without it: words on the screen, no sound, no error. With it: every line once, on its moment, and the blows step back.
 local SS = game:GetService("SoundService") local Sound = require(root.Client.Sound) local Book = require(root.Shared.Sounds) local P1, P2 = require(root.Shared.SoundPack), require(root.Shared.SoundPack2)
+local function own() return string.sub(Book.Fx.st_ember[1][1], 1, 4) == "own:" end
 local Voice, U = require(root.Client.Voice), require(root.Client.UltKit)
 local Ult = require(root.Services.UltService) local folder = game:GetService("ReplicatedStorage").Assets.Sounds local snd = Host.snd
 local ID1, ID2 = "rbxassetid://4242", "rbxassetid://4343" local LEN = {} for _, r in Book.Lib do LEN[type(r[1]) == "number" and "rbxassetid://" .. string.format("%.0f", r[1]) or "rbxasset://sounds/" .. r[1]] = r[2] end
-local len2 = 9 snd.clock = Sim.os.clock snd.length = function(i) return i.SoundId == ID1 and P1.seconds or i.SoundId == ID2 and len2 or LEN[i.SoundId] or 40 end
+local len2 = 9 snd.clock = Sim.os.clock snd.length = function(i) return i.SoundId == ID1 and P1.seconds or i.SoundId == ID2 and len2 or LEN[i.SoundId] or string.find(i.SoundId, "116257763989236") and 3.75 or 40 end
 local gui = me.PlayerGui local function words() local s = gui:FindFirstChild("Speech") local l = s and s:FindFirstChild("Line", true) return l and l.Text, l end
 local function hrp() return me.Character.HumanoidRootPart end local function group(n) local r for _, c in SS:GetChildren() do if c.Name == n then r = c end end return r end -- the newest: this test starts the sound three times
 local x = { mine = true, center = hrp().Position }
 local function from2() local r = {} for _, e in snd.log do if e.id == ID2 then table.insert(r, e) end end return r end
 -- before it is here
 snd.log = {} Voice.Say(x, 0.3, "black3") Sim.run(0.5) check("without the file: the words come, no sound", words() == "Black... Hour." and #from2() == 0) Sim.run(2.5) check("the words go again", words() == nil)
-folder:SetAttribute("File", 4242) folder:SetAttribute("File2", 4343) Sound.Start() Sim.run(3) check("a second file of another length is refused, the first one is used", Book.Own == true and Book.Fx.vo_black3 == nil and Book.Fx.st_ember ~= nil)
+folder:SetAttribute("File", 4242) folder:SetAttribute("File2", 4343) Sound.Start() Sim.run(3) check("a second file of another length is refused, the first one is used", own() and Book.Fx.vo_black3 == nil and Book.Fx.st_ember ~= nil)
 len2 = P2.seconds Sound.Start() Sim.run(3) check("the right one is taken", Book.Fx.vo_black3 ~= nil and Book.Fx.sv_nova_in ~= nil)
 local list = {} for k, v in P2.clips do table.insert(list, { k, v[1], v[1] + v[2] }) end table.sort(list, function(a, b) return a[2] < b[2] end) local ok = true for i = 2, #list do if list[i][2] - list[i - 1][3] < 0.15 then ok = false end end
 check("its clips keep their distance", ok and list[#list][3] < P2.seconds and P2.seconds < 415, #list .. " clips " .. P2.seconds)
