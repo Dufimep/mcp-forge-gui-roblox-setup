@@ -1,7 +1,7 @@
 -- the library mixes: every name sounds with its layers, late ones come late, all of it ends; music takes turns per place
 local SS = game:GetService("SoundService") local Sound = require(root.Client.Sound) local Book = require(root.Shared.Sounds)
 local folder = game:GetService("ReplicatedStorage").Assets.Sounds local snd = Host.snd
-local LEN, KEY = {}, {} for k, r in Book.Lib do local id = type(r[1]) == "number" and "rbxassetid://" .. string.format("%.0f", r[1]) or "rbxasset://sounds/" .. r[1] LEN[id], KEY[id] = r[2], k end
+local LEN, KEY, ID = {}, {}, {} for k, r in Book.Lib do local id = type(r[1]) == "number" and "rbxassetid://" .. string.format("%.0f", r[1]) or "rbxasset://sounds/" .. r[1] LEN[id], KEY[id] = r[2], k ID[k] = id end
 snd.clock = Sim.os.clock snd.length = function(i) return LEN[i.SoundId] or 40 end table.clear(Sim.warns) -- that the file at boot was another one is as it should be here
 local function playing(g) local l = {} for _, s in ipairs(SS:GetChildren()) do if s:IsA("Sound") and s.IsPlaying and (s.SoundGroup and s.SoundGroup.Name or "") == g then table.insert(l, s) end end return l end
 local function count(g) return #playing(g) end
@@ -18,7 +18,7 @@ for name, mix in Book.Fx do
 		if t >= 9 and not world then local who = {} for _, g in { "SFX", "SFX_Big" } do for _, s in playing(g) do table.insert(who, (KEY[s.SoundId] or s.SoundId) .. "@" .. math.floor(s.TimePosition * 10) / 10) end end table.insert(bad, name .. " never ends: " .. table.concat(who, " ")) end
 		local ok = false for k = 1, 4 do local m = Book.Fx[k == 1 and name or name .. "_" .. k] if m and #snd.log >= #m then ok = true end end
 		if not ok then table.insert(bad, name .. " " .. #snd.log .. " layers") end
-		if not Book.Fx[name .. "_2"] then for _, l in mix do local hit for _, e in snd.log do if KEY[e.id] == l[1] and math.abs(e.at - t0 - (l.at or 0)) < 0.09 and math.abs(e.speed / math.clamp(l[2], 0.3, 3) - 1) < 0.045 then hit = true end end if not hit then table.insert(bad, name .. " " .. l[1]) end end end
+		if not Book.Fx[name .. "_2"] then for _, l in mix do local hit for _, e in snd.log do if e.id == ID[l[1]] and math.abs(e.at - t0 - (l.at or 0)) < 0.09 and math.abs(e.speed / math.clamp(l[2], 0.3, 3) - 1) < 0.045 then hit = true end end if not hit then table.insert(bad, name .. " " .. l[1]) end end end
 	end
 end
 check("every mix: all layers, right time, right pitch, and it ends", #bad == 0, table.concat(bad, ", ")) say(n, "mixes, longest", longest) bad = {}
