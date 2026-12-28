@@ -1,5 +1,5 @@
 -- ReplicatedStorage.Shared.SoundPack3 (ModuleScript)
--- Made by tools/ui48/presses.py E: the sounds of the buttons, in the third sound file (Updates.SoundFile3).
+-- Made by tools/ui48/presses.py F: the sounds of the buttons, in the third sound file (Updates.SoundFile3).
 return { seconds = 3.75, clips = {
 	click = { 0.100, 0.360 },
 	open = { 0.560, 0.445 },
