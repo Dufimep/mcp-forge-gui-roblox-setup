@@ -641,7 +641,7 @@ local function buildRecipes(page)
 		end
 		none.Visible = known == 0
 		look.side.Visible = known > 0
-		foot.Text = known > 0 and known .. (known == 1 and " recipe" or " recipes") .. ". The others show themselves to whoever holds what they are made of" or ""
+		foot.Text = known > 0 and known .. (known == 1 and " recipe" or " recipes") .. ". Find new ores to see more" or ""
 		local def = Forge.ItemById[looked.recipes or ""]
 		if not def or not cards[def.id] or not cards[def.id].b.Visible then
 			def = first

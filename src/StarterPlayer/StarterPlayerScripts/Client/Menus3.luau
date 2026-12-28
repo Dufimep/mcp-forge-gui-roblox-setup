@@ -551,7 +551,7 @@ local function buildEyes()
 		K.label(f, e.name, 19, u2(0, 100, 0, 6), u2(1, -106, 0, 40), nil, Enum.TextXAlignment.Left, 2.5)
 		K.label(f, e.rarity .. "   " .. string.format("%g%%", math.floor(e.weight / total * 1000 + 0.5) / 10), 14, u2(0, 100, 0, 46), u2(1, -106, 0, 20), r.color, Enum.TextXAlignment.Left, 1.5)
 		K.label(f, "x" .. e.mult .. " Chi", 17, u2(0, 100, 0, 66), u2(1, -106, 0, 24), C.gold, Enum.TextXAlignment.Left, 2)
-		K.label(f, Config.TechById[e.tech].name, 14, u2(0, 100, 0, 88), u2(1, -106, 0, 20), C.soft, Enum.TextXAlignment.Left, 1.5)
+		K.label(f, Config.TechById[e.tech].name, 14, u2(0, 100, 0, 88), u2(1, -98, 0, 20), C.soft, Enum.TextXAlignment.Left, 1.5)
 		local b = K.button({ Parent = f, Size = u2(1, -20, 0, 38), Position = u2(0, 10, 1, -46), Color = C.grey, Text = "", TextSize = 18, OnClick = function()
 			State.Request("EquipEye", e.id)
 		end })
@@ -561,7 +561,7 @@ local function buildEyes()
 		State.Request("RollEye")
 	end })
 	roll.frame.Name = "Roll"
-	K.label(w.body, "A repeat gives " .. Config.EyeRoll.refund .. " Relics back", 14, u2(0.5, 200, 1, -46), UDim2.fromOffset(190, 30), C.soft, Enum.TextXAlignment.Left, 1.5)
+	K.label(w.body, "A repeat gives " .. Config.EyeRoll.refund .. " Relics back", 14, u2(0.5, 200, 1, -46), UDim2.fromOffset(240, 30), C.soft, Enum.TextXAlignment.Left, 1.5)
 	function w.refresh(d)
 		have.Text = Format.num(d.relics) .. " Relics"
 		for id, c in pairs(cards) do

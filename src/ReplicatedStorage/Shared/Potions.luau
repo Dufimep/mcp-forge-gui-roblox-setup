@@ -12,10 +12,10 @@ P.List = {
 	{ key = "coins", name = "Merchant's Brew", text = "x2 Coins", seconds = 600, c = rgb(255, 206, 84), ore = 5, mat = 4 },
 	{ key = "might", name = "Tiger Draught", text = "+25% damage", seconds = 900, c = rgb(255, 96, 84), ore = 3, mat = 4, line = "dmg", points = 25 },
 	{ key = "ward", name = "Turtle Draught", text = "-15% damage taken", seconds = 900, c = rgb(110, 200, 130), ore = 4, mat = 3, line = "guard", points = 15 },
-	{ key = "fortune", name = "Fox Luck", text = "+40% loot luck, more rare veins", seconds = 900, c = rgb(255, 160, 70), ore = 3, mat = 6, line = "luck", points = 40 },
+	{ key = "fortune", name = "Fox Luck", text = "+40% loot luck", seconds = 900, c = rgb(255, 160, 70), ore = 3, mat = 6, line = "luck", points = 40 },
 	{ key = "harvest", name = "Harvest Moon", text = "x2 ores and materials", seconds = 900, c = rgb(196, 160, 255), ore = 2, mat = 8 },
 	{ key = "spirit", name = "Spirit Dew", text = "+40% Spirit gained", seconds = 900, c = rgb(170, 110, 255), ore = 3, mat = 5, line = "spirit", points = 40 },
-	{ key = "bond", name = "Oath Nectar", text = "x2 Bond with your guardian", seconds = 900, c = rgb(255, 130, 190), ore = 3, mat = 5 },
+	{ key = "bond", name = "Oath Nectar", text = "x2 guardian Bond", seconds = 900, c = rgb(255, 130, 190), ore = 3, mat = 5 },
 }
 P.ById = {}
 for i, p in ipairs(P.List) do
