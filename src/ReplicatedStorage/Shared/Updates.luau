@@ -14,7 +14,7 @@ U.SoundFile = 98741079359483
 -- the second one (GuardianRisingAudio2.ogg): Forgotten Salvation, his works and his voice
 U.SoundFile2 = 77408451737265
 -- the third one (GuardianRisingAudio3.ogg): the sounds of the buttons
-U.SoundFile3 = 0
+U.SoundFile3 = 116257763989236
 
 U.News = {
 	{

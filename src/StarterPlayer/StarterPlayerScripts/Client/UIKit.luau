@@ -52,7 +52,7 @@ local new = K.new
 -- THE LOOK: everything is painted or cut out by hand, and takes its colours from the sky it stands under.
 local WHITE, MID = Color3.new(1, 1, 1), Vector2.new(0.5, 0.5)
 for i, n in ipairs(string.split("Guardians Awaken Bag Realms Techniques Beasts Summons Forge Quests Daily Gifts Summon Status Rebirth Party Store Settings Codes Crown Coin Pearl Chi Lock Check Star Duel Medal Season Sword Shield Wing Heart Home Fire Water Chest", " ")) do -- 36 drawn pictures of 170
-	Icons.Cell[n] = { "rbxassetid://999000113", Vector2.new((i - 1) % 6 * 170, (i - 1) // 6 * 170), Vector2.new(170, 170) }
+	Icons.Cell[n] = { "rbxassetid://98043985605719", Vector2.new((i - 1) % 6 * 170, (i - 1) // 6 * 170), Vector2.new(170, 170) }
 end
 for a, b in pairs({ Titles = "Medal", Health = "Heart", Weapon = "Sword", Admin = "Crown", Realm = "Realms", Banner = "Summon", Guard = "Shield" }) do
 	Icons.Cell[a] = Icons.Cell[b]
@@ -61,7 +61,7 @@ local ART = { band = { 1, 0, 0, 1024, 190 }, line = { 1, 0, 194, 1024, 118 }, ri
 -- a stroke of the brush, a blot, a cut-out: white, coloured here
 function K.art(parent, name, size, pos, anchor, color, clear, z)
 	local a = ART[name]
-	return new("ImageLabel", { Name = name, BackgroundTransparency = 1, Image = a[1] == 1 and "rbxassetid://999000112" or "rbxassetid://999000115", ImageRectOffset = Vector2.new(a[2], a[3]), ImageRectSize = Vector2.new(a[4], a[5]), ImageColor3 = color or WHITE, ImageTransparency = clear or 0, Size = size, Position = pos or UDim2.new(), AnchorPoint = anchor or Vector2.zero, ScaleType = Enum.ScaleType.Stretch, ZIndex = z or 1, Parent = parent })
+	return new("ImageLabel", { Name = name, BackgroundTransparency = 1, Image = a[1] == 1 and "rbxassetid://123417150258784" or "rbxassetid://73689007716328", ImageRectOffset = Vector2.new(a[2], a[3]), ImageRectSize = Vector2.new(a[4], a[5]), ImageColor3 = color or WHITE, ImageTransparency = clear or 0, Size = size, Position = pos or UDim2.new(), AnchorPoint = anchor or Vector2.zero, ScaleType = Enum.ScaleType.Stretch, ZIndex = z or 1, Parent = parent })
 end
 -- the same with corners that keep their shape
 local CUT = { card = { 44, 0.42 }, pill = { 42, 0.62 }, sheet = { 40, 0.6 }, disc = { 148, 1 } }
@@ -232,7 +232,7 @@ end
 -- a white glyph; color: another colour. shade: a soft shadow, for what stands on the open screen
 function K.glyph(parent, name, px, pos, anchor, color, shade)
 	local function put(at, c, t)
-		return new("ImageLabel", { Name = "Glyph", BackgroundTransparency = 1, Image = "rbxassetid://999000111", ImageRectOffset = GLYPH[name], ImageRectSize = Vector2.new(128, 128), ImageColor3 = c, ImageTransparency = t, Size = UDim2.fromOffset(px, px), Position = at, AnchorPoint = anchor or Vector2.zero, ScaleType = Enum.ScaleType.Fit, Parent = parent })
+		return new("ImageLabel", { Name = "Glyph", BackgroundTransparency = 1, Image = "rbxassetid://123268093555134", ImageRectOffset = GLYPH[name], ImageRectSize = Vector2.new(128, 128), ImageColor3 = c, ImageTransparency = t, Size = UDim2.fromOffset(px, px), Position = at, AnchorPoint = anchor or Vector2.zero, ScaleType = Enum.ScaleType.Fit, Parent = parent })
 	end
 	pos = pos or UDim2.new()
 	if shade then

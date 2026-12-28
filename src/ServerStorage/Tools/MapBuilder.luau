@@ -427,7 +427,7 @@ local function buildHub()
 	end
 	for k = 0, 3 do
 		local a = math.rad(k * 90)
-		paint(Vector3.new((math.cos(a) + math.sin(a)) * PLAZA / 2, 0.42, (math.sin(a) - math.cos(a)) * PLAZA / 2), PLAZA, "rbxassetid://999000117", rgb(255, 255, 255), 0, -k * 90, hub)
+		paint(Vector3.new((math.cos(a) + math.sin(a)) * PLAZA / 2, 0.42, (math.sin(a) - math.cos(a)) * PLAZA / 2), PLAZA, "rbxassetid://77157019393400", rgb(255, 255, 255), 0, -k * 90, hub)
 	end
 	disc(Vector3.new(0, 0.34, 0), PLAZA, 1.4, IVORY, Enum.Material.SmoothPlastic, hub, { Name = "Walk", Transparency = 1, CastShadow = false, CanTouch = false, CanQuery = false })
 	for i, r in ipairs({ 33, 28, 23 }) do

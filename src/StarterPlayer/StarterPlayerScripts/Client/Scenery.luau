@@ -9,7 +9,7 @@ local Icons = require(ReplicatedStorage.Shared.Icons)
 local State = require(script.Parent.State)
 
 local Scenery = {}
-local SHADE = "rbxassetid://999000116"
+local SHADE = "rbxassetid://82291789358584"
 local SHAFTS, SHADES = 6, 5
 local shafts, shades = {}, {}
 local place, sun = nil, Vector3.new(0.5, 0.8, 0.4)
