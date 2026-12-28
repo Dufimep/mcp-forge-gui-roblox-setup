@@ -850,6 +850,12 @@ Daily quests change every day. Each one you claim fills the bar and opens a ches
 New players: sign in on 7 days and choose one of three guardians. If you play already, so can you => Pemain baru: login 7 hari lalu pilih satu dari tiga guardian. Yang sudah lama main juga bisa
 Tap your Moon Pearls: every place where they are free, and how many are left today => Ketuk Moon Pearls kamu: semua tempat dapat gratis, dan sisa hari ini
 Moon Blessing brings 120 Moon Pearls a day now, and guardian contracts cost fewer Pearls => Moon Blessing sekarang 120 Moon Pearls sehari, dan kontrak guardian lebih murah
+A PAINTED WORLD => DUNIA LUKISAN
+A new look for the whole game: painted menus and bright new icons => Tampilan baru untuk seluruh game: menu bergaya lukisan dan ikon baru yang cerah
+One tidy screen on phone and PC. In a fight only what you need stays => Satu layar yang rapi di HP dan PC. Saat bertarung hanya yang perlu yang terlihat
+Warmer light, a painted plaza, grass and flowers on every island => Cahaya lebih hangat, alun-alun berlukis, rumput dan bunga di setiap pulau
+New sounds for every button => Suara baru untuk setiap tombol
+Weak phones leave the grass out by themselves, so the game stays smooth => HP yang lemah otomatis tanpa rumput, supaya game tetap lancar
 Lower prices in the Store => Harga di Toko turun
 +15% Body technique damage => +15% damage teknik Body
 +15% Earth technique damage => +15% damage teknik Earth

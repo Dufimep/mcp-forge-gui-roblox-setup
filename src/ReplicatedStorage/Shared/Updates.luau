@@ -6,7 +6,7 @@ local U = {}
 
 -- 1. NEWS ---------------------------------------------------------------------------------------------------------
 -- Raise Version with every update: every player then sees the News page once. Newest entry on top.
-U.Version = "4.7"
+U.Version = "4.8"
 
 -- THE GAME'S OWN SOUND FILE: upload GuardianRisingAudio.ogg at create.roblox.com with the account that owns the game and
 -- write its asset id here (only the number). 0 = the game plays its mixes from Roblox's free library instead.
@@ -17,6 +17,16 @@ U.SoundFile2 = 77408451737265
 U.SoundFile3 = 116257763989236
 
 U.News = {
+	{
+		version = "4.8", title = "A PAINTED WORLD", c = rgb(255, 130, 120),
+		notes = {
+			"A new look for the whole game: painted menus and bright new icons",
+			"One tidy screen on phone and PC. In a fight only what you need stays",
+			"Warmer light, a painted plaza, grass and flowers on every island",
+			"New sounds for every button",
+			"Weak phones leave the grass out by themselves, so the game stays smooth",
+		},
+	},
 	{
 		version = "4.7", title = "MOON FESTIVAL", c = rgb(176, 160, 255),
 		notes = {

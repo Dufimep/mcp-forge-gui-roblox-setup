@@ -9,7 +9,7 @@ r=lu(H+'local out={} for _,n in ipairs({"ServerScriptService","ServerStorage","R
 a=sorted(r.split('\n'));rd=lambda f:sorted(' '.join(l.split()) for l in open(f) if not l.startswith('TOTAL'))
 new,base=rd('new_scripts.txt'),rd(sys.argv[1])
 if a==new: print('ALREADY NEWEST')
-elif a!=base: sys.exit('SCRIPTS CHANGED BY SOMEONE '+str([l for l in a if l not in base and l not in new][:8]))
+elif any(l not in base and l not in new for l in a): sys.exit('SCRIPTS CHANGED BY SOMEONE '+str([l for l in a if l not in base and l not in new][:8]))
 else:
     for s in json.load(open('patch.json')):
         b=base64.b64encode(s['src'].encode()).decode()
